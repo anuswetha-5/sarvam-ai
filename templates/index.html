@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarvam AI Skill-Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --bg-secondary: #111827;
+            --fg: #f8fafc;
+            --muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --card: #1a2332;
+            --border: #334155;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .input-field {
+            background: var(--bg-secondary);
+            color: var(--fg);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.hidden {
+            display: none !important;
+        }
+
+        .modal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-card.large {
+            max-width: 700px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--fg);
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--fg);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--accent);
+        }
+
+        .category-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .badge-item {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .badge-item:hover {
+            border-color: var(--accent);
+        }
+
+        .voucher-item {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .voucher-item:hover {
+            border-color: var(--accent);
+        }
+
+        .canvas-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .canvas-container canvas {
+            max-width: 100%;
+            border-radius: 0.5rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+        }
+
+        .roadmap-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lesson-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .recipe-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--border)]">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+            <a href="#" onclick="switchView('home')" class="text-2xl font-bold tracking-tight text-[var(--accent)]">Sarvam Learn</a>
+
+            <div class="hidden md:flex items-center gap-6">
+                <button class="tab-btn" onclick="switchView('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="switchView('roadmaps')">Roadmaps</button>
+                <button class="tab-btn" onclick="switchView('rewards')">Rewards</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-3">
+                    <span class="text-sm text-[var(--muted)]">
+                        Streak: <span id="navStreak" class="font-medium text-[var(--accent)]">0</span>
+                    </span>
+                    <span class="text-sm text-[var(--muted)]">
+                        Points: <span id="navPoints" class="font-medium text-[var(--accent)]">0</span>
+                    </span>
+                </div>
+                <button class="btn-secondary py-1.5 px-4 text-sm" onclick="showOnboarding()">
+                    Get Started
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="pt-20 pb-8 max-w-7xl mx-auto px-4">
+
+        <!-- Home View -->
+        <section id="view-home" class="view-section active">
+            <div class="max-w-3xl mx-auto text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">
+                    Learn Any Skill<br>with Sarvam AI
+                </h1>
+                <p class="text-[var(--muted)] text-lg max-w-md mx-auto mb-8">
+                    Your adaptive learning companion. Get personalized roadmaps,
+                    daily tasks, voice guidance, and social milestones — all powered
+                    by Sarvam AI.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="btn-primary py-3 px-8 rounded-md font-medium" onclick="showOnboarding()">
+                        Get Started
+                    </button>
+                    <button class="btn-secondary py-3 px-8 rounded-md font-medium" onclick="showDemo()">
+                        Watch Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="homeStreak">0</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Daily Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="homePoints">0</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Total Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="homeLevel">1</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Level</div>
+                </div>
+            </div>
+
+            <!-- Category Cards -->
+            <div class="mb-12">
+                <h2 class="text-xl font-semibold mb-6">Choose Your Learning Category</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button class="category-card" onclick="selectCategory('language')">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-medium text-lg mb-2">Languages</h3>
+                        <p class="text-[var(--muted)] text-sm">Hindi, Telugu, Tamil, Spanish, Japanese</p>
+                    </button>
+
+                    <button class="category-card" onclick="selectCategory('fitness')">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-8 8-8-8-8-8 8-8 8m0-2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 22z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-medium text-lg mb-2">Fitness &amp; Gym</h3>
+                        <p class="text-[var(--muted)] text-sm">Workouts, Yoga, Strength Training</p>
+                    </button>
+
+                    <button class="category-card" onclick="selectCategory('cooking')">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-medium text-lg mb-2">Cooking &amp; Culinary</h3>
+                        <p class="text-[var(--muted)] text-sm">Recipes, Meal Prep, Social Posters</p>
+                    </button>
+
+                    <button class="category-card" onclick="selectCategory('technical')">
+                        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                <circle cx="12" cy="17" r="3"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-medium text-lg mb-2">Technical &amp; Academic</h3>
+                        <p class="text-[var(--muted)] text-sm">Coding, Data Science, Design</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Dashboard</h1>
+
+            <div id="dashboardContent" class="space-y-8">
+                <div class="text-[var(--muted)]">
+                    <p>Welcome! Set up your profile by clicking "Get Started" to begin your learning journey.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Roadmaps View -->
+        <section id="view-roadmaps" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">My Roadmaps</h1>
+
+            <div id="roadmapsContent" class="space-y-6">
+                <div class="text-[var(--muted)]">
+                    <p>No roadmaps yet. Click "Get Started" to generate your first AI-powered learning roadmap!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rewards View -->
+        <section id="view-rewards" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Rewards &amp; Vouchers</h1>
+
+            <!-- Daily Check-In -->
+            <div class="glass-panel p-6 rounded-2xl mb-8">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2">Daily Check-In</h3>
+                        <p class="text-[var(--muted)] text-sm">Log in daily to maintain your streak and earn points!</p>
+                    </div>
+                    <button class="btn-primary" onclick="dailyCheckin()">Check In Today</button>
+                </div>
+            </div>
+
+            <!-- Streak & Badges -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Your Streak</h3>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-[var(--accent)]" id="rewardsStreak">0</div>
+                        <p class="text-[var(--muted)] mt-2">Days in a row</p>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill" id="streakProgress" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[var(--muted)] text-sm mt-2">Next badge at 7 days</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Earned Badges</h3>
+                    <div id="earnedBadges" class="grid grid-cols-2 gap-3">
+                        <p class="text-[var(--muted)] text-sm col-span-2">No badges earned yet. Start learning to unlock!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voucher Store -->
+            <div class="glass-panel p-6 rounded-2xl">
+                <h3 class="text-xl font-semibold mb-4">Rewards Store</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="voucherStore">
+                    <div class="voucher-item">
+                        <h4 class="font-semibold mb-2">5% Discount Voucher</h4>
+                        <p class="text-[var(--muted)] text-sm mb-4">Redeem your points for a 5% discount on courses</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[var(--accent)] font-bold">50 pts</span>
+                            <button class="btn-secondary py-1.5 px-4 text-sm" onclick="redeemVoucher('5% Discount', 50)">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="voucher-item">
+                        <h4 class="font-semibold mb-2">Premium Badge</h4>
+                        <p class="text-[var(--muted)] text-sm mb-4">Unlock a premium badge for your profile</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[var(--accent)] font-bold">100 pts</span>
+                            <button class="btn-secondary py-1.5 px-4 text-sm" onclick="redeemVoucher('Premium Badge', 100)">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="voucher-item">
+                        <h4 class="font-semibold mb-2">Streak Booster</h4>
+                        <p class="text-[var(--muted)] text-sm mb-4">Double your streak points for 7 days</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[var(--accent)] font-bold">75 pts</span>
+                            <button class="btn-secondary py-1.5 px-4 text-sm" onclick="redeemVoucher('Streak Booster', 75)">Redeem</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Language Learning View -->
+        <section id="view-language" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Language Learning</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- TTS Pronunciation -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Listen &amp; Learn</h3>
+                    <p class="text-[var(--muted)] text-sm mb-4">Enter a word and hear its pronunciation</p>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="ttsWord" class="input-field" placeholder="Enter word to pronounce">
+                        <select id="ttsLang" class="input-field w-32">
+                            <option value="Hindi">Hindi</option>
+                            <option value="Telugu">Telugu</option>
+                            <option value="Tamil">Tamil</option>
+                            <option value="Kannada">Kannada</option>
+                            <option value="Spanish">Spanish</option>
+                            <option value="Japanese">Japanese</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary w-full" onclick="ttsPronounce()">Listen</button>
+                    <audio id="ttsAudio" class="mt-4 w-full" controls></audio>
+                </div>
+
+                <!-- STT Voice Check-in -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Voice Pronunciation Check</h3>
+                    <p class="text-[var(--muted)] text-sm mb-4">Record yourself and get instant feedback</p>
+                    <input type="text" id="sttExpected" class="input-field mb-4" placeholder="Expected answer (e.g., 'namaste')">
+                    <button class="btn-primary w-full mb-4" onclick="sttCheckin()">Start Recording</button>
+                    <div id="sttResult" class="text-[var(--muted)] text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Translation -->
+            <div class="glass-panel p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Translate to Indian Language</h3>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="translateText" class="input-field" placeholder="Enter text to translate">
+                    <select id="translateLang" class="input-field w-32">
+                        <option value="hi">Hindi</option>
+                        <option value="te">Telugu</option>
+                        <option value="ta">Tamil</option>
+                        <option value="kn">Kannada</option>
+                        <option value="ml">Malayalam</option>
+                        <option value="mr">Marathi</option>
+                        <option value="bn">Bengali</option>
+                    </select>
+                </div>
+                <button class="btn-primary w-full" onclick="translateText()">Translate</button>
+                <div id="translateResult" class="mt-4 text-[var(--muted)]"></div>
+            </div>
+
+            <!-- Mini Quiz -->
+            <div class="glass-panel p-6 rounded-2xl">
+                <h3 class="text-xl font-semibold mb-4">Mini Quiz</h3>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="quizTopic" class="input-field" placeholder="Quiz topic (e.g., Hindi basics)">
+                    <select id="quizDifficulty" class="input-field w-32">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                <button class="btn-primary w-full" onclick="conductMiniTest()">Generate Quiz</button>
+                <div id="quizContent" class="mt-6"></div>
+            </div>
+        </section>
+
+        <!-- Fitness View -->
+        <section id="view-fitness" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Fitness &amp; Gym</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Workout Plan -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Your Daily Workout Plan</h3>
+                    <div id="workoutPlan" class="text-[var(--muted)]">
+                        <p>Generate your roadmap to see your personalized workout plan!</p>
+                    </div>
+                </div>
+
+                <!-- YouTube Resources -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Curated Resources</h3>
+                    <div id="fitnessResources" class="text-[var(--muted)]">
+                        <p>Resources will appear here based on your goals.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTML5 Canvas Fitness Card Creator -->
+            <div class="glass-panel p-6 rounded-2xl">
+                <h3 class="text-xl font-semibold mb-4">Fitness Milestone Card Creator</h3>
+                <p class="text-[var(--muted)] text-sm mb-4">Create a shareable fitness milestone card for social media</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Your Name</label>
+                            <input type="text" id="fitnessCardName" class="input-field" placeholder="Enter your name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Milestone (e.g., "100 Push-ups")</label>
+                            <input type="text" id="fitnessCardMilestone" class="input-field" placeholder="Enter milestone">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Streak Days</label>
+                            <input type="number" id="fitnessCardStreak" class="input-field" value="0" min="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Upload Photo (optional)</label>
+                            <input type="file" id="fitnessCardPhoto" accept="image/*" class="input-field">
+                        </div>
+                        <button class="btn-primary w-full" onclick="generateFitnessCard()">Generate Card</button>
+                        <button class="btn-secondary w-full" onclick="downloadFitnessCard()">Download PNG</button>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="fitnessCanvas" width="400" height="500"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cooking View -->
+        <section id="view-cooking" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Cooking &amp; Culinary</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Quick & Simple -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Quick &amp; Simple (Busy Days)</h3>
+                    <div id="quickRecipes" class="space-y-3">
+                        <div class="recipe-card">
+                            <h4 class="font-semibold">15-Minute Pasta</h4>
+                            <p class="text-[var(--muted)] text-sm">Quick and easy pasta dish for busy weekdays</p>
+                        </div>
+                        <div class="recipe-card">
+                            <h4 class="font-semibold">Quick Stir-Fry</h4>
+                            <p class="text-[var(--muted)] text-sm">Vegetables and protein in under 15 minutes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Worth the Effort -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Worth the Effort (Weekend Projects)</h3>
+                    <div id="complexRecipes" class="space-y-3">
+                        <div class="recipe-card">
+                            <h4 class="font-semibold">Homemade Pizza</h4>
+                            <p class="text-[var(--muted)] text-sm">From scratch dough and sauce for weekend cooking</p>
+                        </div>
+                        <div class="recipe-card">
+                            <h4 class="font-semibold">Biryani Masterclass</h4>
+                            <p class="text-[var(--muted)] text-sm">Layered rice and meat dish with aromatic spices</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTML5 Canvas Food Poster Generator -->
+            <div class="glass-panel p-6 rounded-2xl">
+                <h3 class="text-xl font-semibold mb-4">Food Social Poster Generator</h3>
+                <p class="text-[var(--muted)] text-sm mb-4">Create an aesthetic social media poster for your dish</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Dish Name</label>
+                            <input type="text" id="posterDishName" class="input-field" placeholder="e.g., Homemade Biryani">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Upload Dish Photo</label>
+                            <input type="file" id="posterPhoto" accept="image/*" class="input-field">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Streak Days</label>
+                            <input type="number" id="posterStreak" class="input-field" value="0" min="0">
+                        </div>
+                        <button class="btn-primary w-full" onclick="generatePoster()">Generate Poster with AI Caption</button>
+                        <button class="btn-secondary w-full" onclick="downloadPoster()">Download PNG</button>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="posterCanvas" width="400" height="500"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical View -->
+        <section id="view-technical" class="view-section">
+            <h1 class="text-3xl font-bold mb-8">Technical &amp; Academic</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Structured Lessons -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Structured Lessons</h3>
+                    <div id="technicalLessons" class="space-y-3">
+                        <div class="lesson-card">
+                            <h4 class="font-semibold">Data Structures Fundamentals</h4>
+                            <p class="text-[var(--muted)] text-sm">Arrays, Linked Lists, Stacks, Queues</p>
+                        </div>
+                        <div class="lesson-card">
+                            <h4 class="font-semibold">Algorithm Design</h4>
+                            <p class="text-[var(--muted)] text-sm">Sorting, Searching, Dynamic Programming</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Problems -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Daily Practice Problems</h3>
+                    <div id="technicalProblems" class="space-y-3">
+                        <div class="lesson-card">
+                            <h4 class="font-semibold">Two Sum (LeetCode #1)</h4>
+                            <p class="text-[var(--muted)] text-sm">Easy - Array &amp; Hash Table</p>
+                            <a href="https://leetcode.com/problems/two-sum/" target="_blank" class="text-[var(--accent)] text-sm hover:underline">Solve on LeetCode →</a>
+                        </div>
+                        <div class="lesson-card">
+                            <h4 class="font-semibold">Reverse Linked List (LeetCode #206)</h4>
+                            <p class="text-[var(--muted)] text-sm">Easy - Linked List</p>
+                            <a href="https://leetcode.com/problems/reverse-linked-list/" target="_blank" class="text-[var(--accent)] text-sm hover:underline">Solve on LeetCode →</a>
+                        </div>
+                    </div>
+                    <button class="btn-secondary w-full mt-4" onclick="getChallengeRecommendations()">Get AI Recommendations</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="modal-overlay hidden">
+        <div class="modal-card large">
+            <button class="close-btn" onclick="hideOnboarding()">&times;</button>
+            <h2 class="text-2xl font-bold mb-2">Welcome to Sarvam Learn!</h2>
+            <p class="text-[var(--muted)] mb-6">Tell us what you'd like to learn, and we'll generate your personalized roadmap.</p>
+
+            <form id="onboardingForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Your Name</label>
+                    <input type="text" id="userNameInput" class="input-field" placeholder="Enter your name" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2">What skill do you want to learn?</label>
+                    <input type="text" id="skillInput" class="input-field" placeholder="e.g., Python, Hindi, Guitar, Cooking" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2">Category</label>
+                    <select id="categorySelect" class="input-field">
+                        <option value="language">Languages</option>
+                        <option value="fitness">Fitness &amp; Gym</option>
+                        <option value="cooking">Cooking &amp; Culinary</option>
+                        <option value="technical">Technical &amp; Academic</option>
+                        <option value="custom">Custom Skill</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2">Current level?</label>
+                    <select id="levelSelect" class="input-field">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2">Why do you want to learn this?</label>
+                    <textarea id="goalsInput" class="input-field h-24" rows="3" placeholder="e.g., For career change, hobby, family, personal growth" required></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="btn-primary flex-1" id="submitBtn">Generate My Roadmap</button>
+                    <button type="button" class="btn-secondary flex-1" onclick="hideOnboarding()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Demo Modal -->
+    <div id="demoModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <button class="close-btn" onclick="hideDemo()">&times;</button>
+            <h2 class="text-2xl font-bold mb-4">How It Works</h2>
+            <ol class="text-left max-w-md mx-auto space-y-4 text-[var(--muted)]">
+                <li>
+                    <span class="font-medium text-[var(--fg)]">Tell us your skill</span> — Choose what you want to learn
+                </li>
+                <li>
+                    <span class="font-medium text-[var(--fg)]">Get a personalized roadmap</span> — Sarvam AI generates a customized plan
+                </li>
+                <li>
+                    <span class="font-medium text-[var(--fg)]">Complete daily tasks</span> — Track your progress and streaks
+                </li>
+                <li>
+                    <span class="font-medium text-[var(--fg)]">Earn badges &amp; vouchers</span> — Rewards for consistency
+                </li>
+                <li>
+                    <span class="font-medium text-[var(--fg)]">Share your milestones</span> — Create social posters with HTML5 Canvas
+                </li>
+            </ol>
+            <button class="btn-primary mt-6 py-2 px-6" onclick="hideDemo()">Got it!</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==================== STATE ====================
+        let currentView = 'home';
+        let currentCategory = null;
+        let userId = parseInt(localStorage.getItem('sarvamUserId') || '0') || 1;
+        let userStreak = parseInt(localStorage.getItem('sarvamStreak') || '0');
+        let userPoints = parseInt(localStorage.getItem('sarvamPoints') || '0');
+        let currentRoadmap = null;
+        let currentQuiz = null;
+        let quizAnswers = {};
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavStats();
+            loadUserProfile();
+        });
+
+        function updateNavStats() {
+            document.getElementById('navStreak').textContent = userStreak;
+            document.getElementById('navPoints').textContent = userPoints;
+            document.getElementById('homeStreak').textContent = userStreak;
+            document.getElementById('homePoints').textContent = userPoints;
+            document.getElementById('rewardsStreak').textContent = userStreak;
+
+            const streakProgress = Math.min((userStreak / 7) * 100, 100);
+            const progressEl = document.getElementById('streakProgress');
+            if (progressEl) progressEl.style.width = streakProgress + '%';
+        }
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(`/api/users/${userId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    userStreak = data.streak_days || 0;
+                    userPoints = data.total_points || 0;
+                    updateNavStats();
+                }
+            } catch (e) {
+                console.log('Could not load user profile:', e);
+            }
+        }
+
+        // ==================== VIEW SWITCHING ====================
+        function switchView(view) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            const viewEl = document.getElementById('view-' + view);
+            if (viewEl) viewEl.classList.add('active');
+
+            const tabBtn = document.querySelector(`[onclick="switchView('${view}')"]`);
+            if (tabBtn) tabBtn.classList.add('active');
+
+            currentView = view;
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+
+            // Switch to the appropriate view
+            const viewMap = {
+                'language': 'language',
+                'fitness': 'fitness',
+                'cooking': 'cooking',
+                'technical': 'technical'
+            };
+
+            if (viewMap[category]) {
+                switchView(viewMap[category]);
+            }
+
+            // Show onboarding
+            showOnboarding();
+
+            // Pre-select category in modal
+            setTimeout(() => {
+                const catSelect = document.getElementById('categorySelect');
+                if (catSelect) catSelect.value = category;
+            }, 100);
+        }
+
+        // ==================== MODAL FUNCTIONS ====================
+        function showOnboarding() {
+            const modal = document.getElementById('onboardingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideOnboarding() {
+            const modal = document.getElementById('onboardingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showDemo() {
+            const modal = document.getElementById('demoModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideDemo() {
+            const modal = document.getElementById('demoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modal when clicking overlay
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.add('hidden');
+                e.target.classList.remove('flex');
+            }
+        });
+
+        // ==================== ONBOARDING ====================
+        document.getElementById('onboardingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Generating...';
+
+            const name = document.getElementById('userNameInput').value;
+            const skill = document.getElementById('skillInput').value;
+            const category = document.getElementById('categorySelect').value;
+            const level = document.getElementById('levelSelect').value;
+            const goals = document.getElementById('goalsInput').value;
+
+            try {
+                // Create user
+                const userResp = await fetch('/api/users/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: name,
+                        email: `${name.toLowerCase().replace(/\s+/g, '')}@sarvam.ai`,
+                        skill_area: category
+                    })
+                });
+
+                let userData = null;
+                if (userResp.ok) {
+                    userData = await userResp.json();
+                    userId = userData.id;
+                    localStorage.setItem('sarvamUserId', String(userId));
+                }
+
+                // Generate roadmap
+                const roadmapResp = await fetch('/api/roadmaps/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        skill: skill,
+                        level: level,
+                        goals: goals,
+                        days: 7
+                    })
+                });
+
+                if (roadmapResp.ok) {
+                    const roadmapData = await roadmapResp.json();
+                    currentRoadmap = roadmapData.roadmap;
+
+                    showToast('Roadmap generated successfully!', 'success');
+                    hideOnboarding();
+
+                    // Display roadmap
+                    displayRoadmap(roadmapData, skill, level);
+                } else {
+                    showToast('Failed to generate roadmap', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate My Roadmap';
+            }
+        });
+
+        function displayRoadmap(data, skill, level) {
+            const roadmap = data.roadmap;
+            const content = document.getElementById('roadmapsContent');
+
+            let html = `
+                <div class="roadmap-card">
+                    <h3 class="text-xl font-semibold mb-2">${roadmap.title || skill + ' Roadmap'}</h3>
+                    <p class="text-[var(--muted)] mb-4">${roadmap.description || goals}</p>
+                    <div class="flex gap-4 text-sm">
+                        <span class="text-[var(--accent)]">Level: ${level}</span>
+                        <span class="text-[var(--accent)]">Duration: 7 days</span>
+                    </div>
+                </div>
+            `;
+
+            if (roadmap.daily_objectives && Array.isArray(roadmap.daily_objectives)) {
+                html += '<div class="space-y-4">';
+                roadmap.daily_objectives.forEach(day => {
+                    html += `
+                        <div class="roadmap-card">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-semibold">Day ${day.day || day.day_number}: ${day.objective || day.title || 'Practice'}</h4>
+                                <span class="text-[var(--accent)] text-sm">${day.estimated_time || '30 min'}</span>
+                            </div>
+                            <p class="text-[var(--muted)] text-sm">${day.milestone || day.description || ''}</p>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            } else if (typeof roadmap === 'string') {
+                html += `<div class="roadmap-card"><pre class="text-sm text-[var(--muted)] whitespace-pre-wrap">${roadmap}</pre></div>`;
+            } else {
+                html += `<div class="roadmap-card"><pre class="text-sm text-[var(--muted)] whitespace-pre-wrap">${JSON.stringify(roadmap, null, 2)}</pre></div>`;
+            }
+
+            content.innerHTML = html;
+            switchView('roadmaps');
+        }
+
+        // ==================== TTS ====================
+        async function ttsPronounce() {
+            const word = document.getElementById('ttsWord').value;
+            const language = document.getElementById('ttsLang').value;
+
+            if (!word) {
+                showToast('Please enter a word', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tts/pronounce/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: word, language: language })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(`Pronunciation generated for "${word}" in ${language}`, 'success');
+                    // Note: In a real implementation, we'd play the actual audio
+                    // For now, we'll use browser TTS as fallback
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(word);
+                        utterance.lang = language === 'Hindi' ? 'hi-IN' :
+                                       language === 'Telugu' ? 'te-IN' :
+                                       language === 'Tamil' ? 'ta-IN' :
+                                       language === 'Kannada' ? 'kn-IN' :
+                                       language === 'Spanish' ? 'es-ES' :
+                                       language === 'Japanese' ? 'ja-JP' : 'en-US';
+                        speechSynthesis.speak(utterance);
+                    }
+                } else {
+                    showToast(data.detail || 'Failed to generate pronunciation', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        // ==================== STT ====================
+        async function sttCheckin() {
+            const expected = document.getElementById('sttExpected').value;
+
+            if (!expected) {
+                showToast('Please enter expected answer', 'error');
+                return;
+            }
+
+            showToast('Recording started... (simulated)', 'success');
+
+            // Simulated STT result - in a real app, we'd record audio and send it
+            setTimeout(async () => {
+                try {
+                    // Simulate base64 audio (empty for demo)
+                    const audioBase64 = "UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+                    const response = await fetch('/api/stt/checkin/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: userId,
+                            audio_base64: audioBase64,
+                            expected_answer: expected,
+                            language_code: 'en-IN'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        const resultDiv = document.getElementById('sttResult');
+                        resultDiv.innerHTML = `
+                            <p class="text-[var(--success)]">Transcribed: "${data.transcribed_text || expected}"</p>
+                            <p>Similarity: ${(data.similarity_score * 100).toFixed(1)}%</p>
+                            <p class="${data.passed ? 'text-[var(--success)]' : 'text-[var(--error)]'}">
+                                ${data.passed ? '✓ Passed!' : '✗ Try again'}
+                            </p>
+                        `;
+                    } else {
+                        showToast(data.detail || 'STT check-in failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Failed to connect to server', 'error');
+                }
+            }, 2000);
+        }
+
+        // ==================== TRANSLATION ====================
+        async function translateText() {
+            const text = document.getElementById('translateText').value;
+            const targetLang = document.getElementById('translateLang').value;
+
+            if (!text) {
+                showToast('Please enter text to translate', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/translate/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: text,
+                        target_language: targetLang
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const resultDiv = document.getElementById('translateResult');
+                    resultDiv.innerHTML = `
+                        <p class="font-medium text-[var(--fg)]">${data.translated_text}</p>
+                        <p class="text-[var(--muted)] text-sm mt-2">Language: ${data.language_name}</p>
+                    `;
+                    showToast('Translation complete!', 'success');
+                } else {
+                    showToast(data.detail || 'Translation failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        // ==================== MINI QUIZ ====================
+        async function conductMiniTest() {
+            const topic = document.getElementById('quizTopic').value;
+            const difficulty = document.getElementById('quizDifficulty').value;
+
+            if (!topic) {
+                showToast('Please enter a quiz topic', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tests/mini/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic, difficulty: difficulty })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentQuiz = data.test_data;
+                    displayQuiz(data.test_data);
+                    showToast('Quiz generated!', 'success');
+                } else {
+                    showToast(data.detail || 'Failed to generate quiz', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        function displayQuiz(quiz) {
+            const container = document.getElementById('quizContent');
+
+            if (!quiz || !quiz.questions) {
+                container.innerHTML = '<p class="text-[var(--muted)]">Quiz data not available</p>';
+                return;
+            }
+
+            let html = `<h4 class="font-semibold mb-4">${quiz.title || 'Quiz'}</h4>`;
+
+            quiz.questions.forEach((q, idx) => {
+                html += `
+                    <div class="lesson-card mb-4">
+                        <p class="font-medium mb-3">${idx + 1}. ${q.question}</p>
+                        <div class="space-y-2">
+                            ${q.options.map((opt, optIdx) => `
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="q${idx}" value="${optIdx}" class="accent-[var(--accent)]">
+                                    <span class="text-sm">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '<button class="btn-primary w-full mt-4" onclick="submitQuiz()">Submit Answers</button>';
+            container.innerHTML = html;
+        }
+
+        async function submitQuiz() {
+            if (!currentQuiz || !currentQuiz.questions) return;
+
+            const answers = [];
+            currentQuiz.questions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                answers.push({
+                    topic: currentQuiz.topic || 'General',
+                    score: selected ? (parseInt(selected.value) === q.correct_answer_index ? 1 : 0) : 0,
+                    max_score: 1
+                });
+            });
+
+            try {
+                const response = await fetch('/api/tests/analyze/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        scores: answers,
+                        skill: currentQuiz.topic || 'General'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const analysis = data.analysis;
+                    const container = document.getElementById('quizContent');
+
+                    let html = '<div class="lesson-card mb-4"><h4 class="font-semibold mb-2">Quiz Results</h4>';
+                    html += `<p class="text-[var(--success)]">Analysis complete!</p>`;
+
+                    if (analysis.weak_areas && analysis.weak_areas.length > 0) {
+                        html += `<p class="text-[var(--muted)] mt-2"><strong>Weak Areas:</strong> ${analysis.weak_areas.join(', ')}</p>`;
+                    }
+                    if (analysis.recommendations && analysis.recommendations.length > 0) {
+                        html += `<p class="text-[var(--muted)] mt-2"><strong>Recommendations:</strong> ${analysis.recommendations.join(', ')}</p>`;
+                    }
+                    if (analysis.next_focus) {
+                        html += `<p class="text-[var(--muted)] mt-2"><strong>Next Focus:</strong> ${analysis.next_focus}</p>`;
+                    }
+                    html += '</div>';
+
+                    container.innerHTML = html + container.innerHTML;
+                    showToast('Quiz analyzed!', 'success');
+                } else {
+                    showToast(data.detail || 'Analysis failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        // ==================== FITNESS CARD CANVAS ====================
+        function generateFitnessCard() {
+            const canvas = document.getElementById('fitnessCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const name = document.getElementById('fitnessCardName').value || 'Athlete';
+            const milestone = document.getElementById('fitnessCardMilestone').value || 'Fitness Milestone';
+            const streak = document.getElementById('fitnessCardStreak').value || '0';
+            const photoInput = document.getElementById('fitnessCardPhoto');
+
+            // Clear canvas
+            ctx.fillStyle = '#1a2332';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#059669');
+            gradient.addColorStop(1, '#0a0e17');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Title
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('Fitness Milestone', canvas.width / 2, 60);
+
+            // Name
+            ctx.font = 'bold 22px Inter';
+            ctx.fillStyle = '#10b981';
+            ctx.fillText(name, canvas.width / 2, 110);
+
+            // Milestone
+            ctx.font = 'bold 20px Inter';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(milestone, canvas.width / 2, 160);
+
+            // Streak badge
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(canvas.width / 2 - 60, 180, 120, 40, 20);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Inter';
+            ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 205);
+
+            // Draw photo if uploaded
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 50, 240, 300, 200);
+                        ctx.strokeStyle = '#10b981';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(50, 240, 300, 200);
+
+                        // Footer
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '12px Inter';
+                        ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 470);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                // Placeholder for photo
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(50, 240, 300, 200);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '14px Inter';
+                ctx.fillText('Upload a photo', canvas.width / 2, 340);
+
+                // Footer
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '12px Inter';
+                ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 470);
+            }
+
+            showToast('Fitness card generated!', 'success');
+        }
+
+        function downloadFitnessCard() {
+            const canvas = document.getElementById('fitnessCanvas');
+            const link = document.createElement('a');
+            link.download = 'fitness-milestone-card.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Card downloaded!', 'success');
+        }
+
+        // ==================== FOOD POSTER CANVAS ====================
+        async function generatePoster() {
+            const canvas = document.getElementById('posterCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const dishName = document.getElementById('posterDishName').value || 'Delicious Dish';
+            const streak = document.getElementById('posterStreak').value || '0';
+            const photoInput = document.getElementById('posterPhoto');
+
+            // Generate AI caption
+            let caption = 'Cooking up something amazing!';
+            try {
+                const response = await fetch('/api/posters/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        poster_type: 'cooking',
+                        canvas_data: {
+                            skill: dishName,
+                            streak: parseInt(streak),
+                            description: `Homemade ${dishName}`
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.caption_options && data.caption_options.captions) {
+                        caption = data.caption_options.captions[0];
+                    } else if (data.caption_options && data.caption_options.raw_captions) {
+                        caption = data.caption_options.raw_captions;
+                    }
+                }
+            } catch (e) {
+                console.log('Could not generate AI caption:', e);
+            }
+
+            // Clear canvas
+            ctx.fillStyle = '#1a2332';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gradient background
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            gradient.addColorStop(0, '#f59e0b');
+            gradient.addColorStop(1, '#d97706');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, 100);
+
+            // Title
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('Food Milestone', canvas.width / 2, 40);
+
+            // Dish name
+            ctx.font = 'bold 20px Inter';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(dishName, canvas.width / 2, 75);
+
+            // Draw photo if uploaded
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 25, 110, 350, 250);
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(25, 110, 350, 250);
+
+                        // Caption area
+                        ctx.fillStyle = '#1a2332';
+                        ctx.fillRect(0, 370, canvas.width, 130);
+
+                        // Caption text
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '14px Inter';
+                        ctx.textAlign = 'center';
+                        const words = caption.split(' ');
+                        let line = '';
+                        let y = 395;
+                        for (let i = 0; i < words.length; i++) {
+                            const testLine = line + words[i] + ' ';
+                            const metrics = ctx.measureText(testLine);
+                            if (metrics.width > canvas.width - 40 && i > 0) {
+                                ctx.fillText(line, canvas.width / 2, y);
+                                line = words[i] + ' ';
+                                y += 20;
+                            } else {
+                                line = testLine;
+                            }
+                        }
+                        ctx.fillText(line, canvas.width / 2, y);
+
+                        // Streak badge
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.beginPath();
+                        ctx.roundRect(canvas.width / 2 - 50, 440, 100, 30, 15);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 12px Inter';
+                        ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 460);
+
+                        // Footer
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '10px Inter';
+                        ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 490);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                // Placeholder
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(25, 110, 350, 250);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '14px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Upload a dish photo', canvas.width / 2, 235);
+
+                // Caption area
+                ctx.fillStyle = '#1a2332';
+                ctx.fillRect(0, 370, canvas.width, 130);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '14px Inter';
+                ctx.textAlign = 'center';
+                const words = caption.split(' ');
+                let line = '';
+                let y = 395;
+                for (let i = 0; i < words.length; i++) {
+                    const testLine = line + words[i] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > canvas.width - 40 && i > 0) {
+                        ctx.fillText(line, canvas.width / 2, y);
+                        line = words[i] + ' ';
+                        y += 20;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line, canvas.width / 2, y);
+
+                // Streak badge
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.roundRect(canvas.width / 2 - 50, 440, 100, 30, 15);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter';
+                ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 460);
+
+                // Footer
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Inter';
+                ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 490);
+            }
+
+            showToast('Poster generated with AI caption!', 'success');
+        }
+
+        function downloadPoster() {
+            const canvas = document.getElementById('posterCanvas');
+            const link = document.createElement('a');
+            link.download = 'food-poster.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Poster downloaded!', 'success');
+        }
+
+        // ==================== GAMIFICATION ====================
+        async function dailyCheckin() {
+            try {
+                const response = await fetch('/api/streak/checkin/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    userStreak = data.streak_days;
+                    userPoints = data.total_points;
+                    localStorage.setItem('sarvamStreak', String(userStreak));
+                    localStorage.setItem('sarvamPoints', String(userPoints));
+                    updateNavStats();
+
+                    showToast(`Check-in complete! +5 points. Streak: ${userStreak} days`, 'success');
+                } else {
+                    showToast(data.detail || 'Check-in failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        async function redeemVoucher(title, cost) {
+            try {
+                const response = await fetch('/api/vouchers/redeem/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        voucher_title: title,
+                        cost_points: cost
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    userPoints = data.remaining_points;
+                    localStorage.setItem('sarvamPoints', String(userPoints));
+                    updateNavStats();
+                    showToast(data.message, 'success');
+                } else {
+                    showToast(data.detail || 'Redemption failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        async function getChallengeRecommendations() {
+            try {
+                const response = await fetch('/api/roadmaps/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        skill: 'Coding',
+                        level: 'beginner',
+                        goals: 'Learn data structures and algorithms',
+                        days: 7
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Challenge recommendations generated!', 'success');
+                } else {
+                    showToast(data.detail || 'Failed to get recommendations', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==================== CLOSE HANDLERS ====================
+        function handleKeydown(e) {
+            if (e.key === 'Escape') {
+                hideOnboarding();
+                hideDemo();
+            }
+        }
+
+        document.addEventListener('keydown', handleKeydown);
+    </script>
+</body>
+</html>
