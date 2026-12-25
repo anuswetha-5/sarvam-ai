@@ -1,6 +1,6 @@
-# team
-Anuswetha Rangala
-Sanmuka kiran Mulampaka
+# Team
+** Anuswetha Rangala **(`@anuswetha-5`)
+** Sanmuka kiran Mulampaka **
 # Sarvam AI Skill-Learning Platform
 
 Adaptive Skill-Learning & Consistency Platform for the Sarvam Year-End Hackathon ("Learn a New Skill" track).
