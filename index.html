@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skillglow Voice Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f5f0ff;--mut:rgba(245,240,255,.72);--dim:rgba(245,240,255,.46);--a:#7cf5e6;--b:#ffb86b;--c:#ff7aa8;--d:#9d8cff;--edge:rgba(255,255,255,.28);color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{min-height:100%}
+body{margin:0;font-family:'Outfit',system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 80% at 50% 0%,#2a1652 0,#0b0716 62%) #0b0716;overflow-x:hidden;perspective:1400px;min-height:100vh}
+h1,h2{font-family:'Fraunces',Georgia,serif;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:clamp(24px,4vw,34px)} h2{font-size:22px}
+.muted{color:var(--mut)} .dim{color:var(--dim)}
+.hidden{display:none!important}
+
+/* 3D scene: floating colour orbs and a tilted floor grid */
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.8;animation:float 18s ease-in-out infinite alternate}
+.b1{width:50vmax;height:50vmax;left:-12%;top:-14%;background:radial-gradient(circle,#6b4fe0,transparent 65%)}
+.b2{width:44vmax;height:44vmax;right:-10%;top:22%;background:radial-gradient(circle,#18b5a8,transparent 65%);animation-duration:24s}
+.b3{width:40vmax;height:40vmax;left:24%;bottom:-20%;background:radial-gradient(circle,#e0557e,transparent 65%);animation-duration:21s}
+.floor{position:absolute;left:-40%;right:-40%;bottom:-46vh;height:95vh;transform:rotateX(70deg);transform-origin:bottom;opacity:.55;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 90px);-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+@keyframes float{to{transform:translate3d(3vw,4vh,0) scale(1.12)}}
+
+/* glass panels with sheen, depth and edge light */
+.glass{position:relative;background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),0 34px 60px -22px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.18);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.2) 50%,transparent 64%);background-size:260% 100%;animation:sheen 8s linear infinite;pointer-events:none;z-index:0}
+@keyframes sheen{from{background-position:150% 0}to{background-position:-150% 0}}
+.glass>*{position:relative;z-index:1}
+.tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+
+/* layout */
+.app{max-width:1160px;margin:0 auto;padding:18px 16px 48px;display:grid;gap:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe0a8,var(--b) 40%,var(--c));color:#1d0f22;font-family:'Fraunces',serif;font-size:21px;font-weight:600;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 14px 26px -8px rgba(255,122,168,.6);transform:rotateX(18deg) rotateY(-18deg)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.16);font-size:14px;box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);box-shadow:0 0 10px currentColor}
+.dot.ok{background:var(--a);color:var(--a)} .dot.bad{background:var(--c);color:var(--c)}
+.clock{font-variant-numeric:tabular-nums;font-size:22px;padding:6px 14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.layout{display:grid;gap:22px;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}
+@media (max-width:840px){.layout{grid-template-columns:1fr}}
+
+/* 3D orb stage */
+.stage{padding:30px 24px 26px;display:grid;justify-items:center;gap:18px;text-align:center;align-content:start;overflow:hidden}
+.orbWrap{position:relative;width:min(300px,72vw);aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-8deg)}
+.ring{position:absolute;inset:-13%;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);transform:rotateX(72deg);animation:spin 26s linear infinite}
+.ring.r2{inset:-26%;border-style:dashed;border-color:rgba(124,245,230,.3);transform:rotateX(62deg) rotateY(18deg);animation-duration:48s;animation-direction:reverse}
+@keyframes spin{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
+.ring.r2{animation-name:spin2}
+@keyframes spin2{from{transform:rotateX(62deg) rotateY(18deg) rotateZ(0)}to{transform:rotateX(62deg) rotateY(18deg) rotateZ(360deg)}}
+.orb{width:100%;height:100%;border-radius:50%;border:1px solid rgba(255,255,255,.45);color:var(--ink);font:inherit;font-weight:600;font-size:17px;cursor:pointer;position:relative;transform:scale(var(--s,1)) translateZ(40px);
+background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.9) 0 5%,rgba(255,255,255,.3) 13%,transparent 30%),radial-gradient(circle at 70% 86%,rgba(124,245,230,.75),transparent 55%),radial-gradient(circle at 50% 55%,rgba(124,245,230,.22),rgba(40,18,84,.6) 72%);
+box-shadow:inset -20px -28px 55px rgba(0,0,0,.4),inset 14px 18px 40px rgba(255,255,255,.2),0 0 90px rgba(124,245,230,.35),0 44px 60px -24px rgba(0,0,0,.7);transition:box-shadow .4s,background .4s}
+.orb:disabled{cursor:not-allowed;opacity:.55}
+.orb.listening{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.9) 0 5%,rgba(255,255,255,.3) 13%,transparent 30%),radial-gradient(circle at 70% 86%,rgba(255,122,168,.85),transparent 55%),radial-gradient(circle at 50% 55%,rgba(255,122,168,.25),rgba(60,12,40,.6) 72%);box-shadow:inset -20px -28px 55px rgba(0,0,0,.4),0 0 100px rgba(255,122,168,.55),0 44px 60px -24px rgba(0,0,0,.7)}
+.orb.thinking{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.9) 0 5%,transparent 30%),radial-gradient(circle at 70% 86%,rgba(255,184,107,.85),transparent 55%),radial-gradient(circle at 50% 55%,rgba(255,184,107,.2),rgba(60,30,10,.6) 72%);animation:breathe 1.6s ease-in-out infinite}
+.orb.speaking{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.9) 0 5%,transparent 30%),radial-gradient(circle at 70% 86%,rgba(157,140,255,.9),transparent 55%),radial-gradient(circle at 50% 55%,rgba(157,140,255,.25),rgba(24,12,60,.6) 72%);animation:breathe 1.1s ease-in-out infinite}
+@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.state{font-size:19px;font-weight:600}
+.hint{margin:0;color:var(--mut);font-size:14px;max-width:38ch}
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{font:inherit;color:var(--ink);cursor:pointer;padding:12px 18px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 22px -10px rgba(0,0,0,.7);transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 18px 26px -12px rgba(0,0,0,.75)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#ffd58f,#ff8a5b);color:#1d0f22;border:0;font-weight:600;padding:13px 28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 16px 28px -10px rgba(255,138,91,.85)}
+.btn.danger{border-color:rgba(255,122,168,.75)}
+.btn.small{padding:7px 13px;font-size:14px;border-radius:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:440px}
+.metric{padding:15px 8px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 26px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.3);transform:translateZ(18px)}
+.metric b{display:block;font-size:23px;font-variant-numeric:tabular-nums;font-weight:600}
+.metric span{font-size:12px;color:var(--mut)}
+
+/* tabbed panel */
+.panel{padding:18px;min-height:580px;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;padding:6px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 2px 8px rgba(0,0,0,.45);flex-wrap:wrap}
+.tab{flex:1;min-width:max-content;font:inherit;color:var(--mut);background:none;border:0;padding:10px 13px;border-radius:14px;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:#1d0f22;background:linear-gradient(180deg,#fff,#dcd3ff);box-shadow:0 10px 20px -8px rgba(157,140,255,.9);transform:translateZ(12px)}
+.pane{margin-top:18px;flex:1;display:flex;flex-direction:column;min-height:0}
+.log{flex:1;overflow:auto;display:grid;gap:12px;align-content:start;max-height:440px;padding:4px 6px 4px 2px}
+.log:empty::before{content:"Your conversation appears here once the call starts.";color:var(--dim);font-size:15px;padding:20px 4px}
+.bubble{padding:13px 16px;border-radius:22px;max-width:86%;line-height:1.5;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05));box-shadow:0 14px 24px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.3);animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateZ(-60px) rotateX(-12deg) translateY(10px)}to{opacity:1;transform:none}}
+.bubble.you{justify-self:end;background:linear-gradient(160deg,rgba(124,245,230,.34),rgba(124,245,230,.08))}
+.bubble.coach{justify-self:start}
+.who{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.composer{display:flex;gap:10px;margin-top:16px}
+.composer input{flex:1}
+input,select,textarea{font:inherit;color:var(--ink);background:rgba(10,5,25,.5);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;width:100%;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+input:focus,select:focus{outline:none;border-color:var(--a);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 0 0 3px rgba(124,245,230,.25)}
+select option{color:#111}
+.setgrid{display:grid;gap:18px}
+label.field{display:grid;gap:7px;font-size:14px;color:var(--mut)}
+.plan{display:grid;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 26px -16px rgba(0,0,0,.8);transform:translateZ(10px)}
+.step .tick{flex:none;width:28px;height:28px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.25);color:#1d0f22;cursor:pointer;font-weight:700}
+.step.done .tick{background:linear-gradient(180deg,#b5fff5,var(--a));border-color:var(--a)}
+.step.done p{text-decoration:line-through;opacity:.55}
+.step p{margin:0;line-height:1.5}
+.step small{color:var(--dim);display:block;margin-bottom:4px;font-size:12px}
+.sessions{display:grid;gap:12px}
+.session{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.15);flex-wrap:wrap;box-shadow:0 16px 26px -16px rgba(0,0,0,.8)}
+.meta{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:15px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 26px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.3);transform:translateZ(14px)}
+.stat b{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.card{padding:18px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 32px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.sw.bar{background:linear-gradient(var(--a),var(--d))}
+.sw.line{background:var(--b);border-radius:50%}
+#chart svg{display:block;width:100%;height:auto}
+.tl{display:grid;gap:9px;margin-top:12px;max-height:270px;overflow:auto}
+.tl>div{display:flex;gap:12px;align-items:baseline;font-size:14px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.tl time{color:var(--mut);font-size:13px;min-width:150px}
+.slots{display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:12px;padding:13px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 22px -14px rgba(0,0,0,.8)}
+.slot.done .act{text-decoration:line-through;opacity:.55}
+.slot .when{font-variant-numeric:tabular-nums;color:var(--b);min-width:52px;font-weight:600}
+.slot .act{flex:1}
+.slot .mins{color:var(--mut);font-size:13px}
+.chk{width:28px;height:28px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.25);color:#1d0f22;cursor:pointer;flex:none;font-weight:700}
+.slot.done .chk{background:linear-gradient(180deg,#b5fff5,var(--a));border-color:var(--a)}
+.addRow{display:grid;grid-template-columns:130px 1fr 90px auto;gap:10px;margin-top:12px}
+.addRow input,.addRow button{width:100%}
+@media (max-width:560px){.addRow{grid-template-columns:1fr 1fr}.addRow #slotName{grid-column:1 / -1}}
+
+/* skill map: responsive grid. Hub centred, skill cards in columns, connectors measured from the real layout */
+@keyframes wsIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes nodeIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes coreIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes flow{to{stroke-dashoffset:-60}}
+@keyframes corePulse{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 70px -10px rgba(124,108,240,.5),0 34px 60px -28px rgba(15,8,50,.85),inset 0 2px 16px rgba(255,255,255,.3),inset 0 -26px 44px rgba(28,14,88,.42)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 86px -8px rgba(124,108,240,.66),0 34px 60px -28px rgba(15,8,50,.85),inset 0 2px 18px rgba(255,255,255,.34),inset 0 -26px 44px rgba(28,14,88,.42)}}
+
+#hub{position:fixed;inset:0;z-index:1;max-width:none;margin:0;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);padding:clamp(12px,2vh,20px) clamp(14px,2vw,28px);overflow-x:hidden;overflow-y:auto;animation:wsIn .6s cubic-bezier(.2,.8,.2,1) backwards}
+.hubHead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 18px;border-radius:24px;background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 22px 44px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.26)}
+.hubHead .brandRow{display:flex;align-items:center;gap:16px;min-width:0}
+.hubHead .logo{width:42px;height:42px;border-radius:14px;font-size:18px}
+.hubHead .kicker{font-size:12px;color:var(--mut)}
+.hubHead h1{font-size:clamp(20px,2.3vw,26px);line-height:1.15;margin:0}
+.hubHead .sub{margin:2px 0 0;color:var(--mut);font-size:13px}
+
+/* the map: three columns on desktop; the hub is always in the middle column */
+.hubStage{position:relative;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr) minmax(230px,300px);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(16px,3vw,48px);row-gap:clamp(10px,2vh,22px);align-items:stretch}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.links path{fill:none;stroke:rgba(94,234,212,.38);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:3 9;animation:flow 3.2s linear infinite}
+.links .pt{fill:#5eead4;filter:drop-shadow(0 0 4px rgba(94,234,212,.8))}
+.colL,.colR{grid-row:1;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.6vh,28px);min-height:0}
+.colL{grid-column:1}
+.colR{grid-column:3}
+.hubCenter{grid-column:2;grid-row:1;position:relative;z-index:2;container-type:size;display:grid;place-items:center;min-width:0;min-height:0}
+.colB{grid-column:2;grid-row:2;position:relative;z-index:1;display:flex;justify-content:center}
+
+.core{width:min(100cqw,100cqh,420px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14%;overflow:hidden;position:relative;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(20px,2vw,26px);line-height:1.22;color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 46%),radial-gradient(circle at 50% 55%,#b3a2f5 0,#8b73e4 52%,#6249c4 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 70px -10px rgba(124,108,240,.6),0 34px 60px -28px rgba(15,8,50,.85),inset 0 2px 16px rgba(255,255,255,.3),inset 0 -26px 44px rgba(28,14,88,.42);animation:coreIn .9s cubic-bezier(.2,.8,.2,1) backwards,corePulse 6s ease-in-out 1s infinite}
+.core::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 44%)}
+.core::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 0 22px rgba(255,255,255,.12)}
+.core span{position:relative;z-index:1;display:block;margin:0 auto;max-width:78%;text-shadow:0 1px 14px rgba(20,10,60,.4)}
+
+/* skill cards: equal size, full text wrapping, no truncation */
+.skill-node{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:14px;width:100%;height:clamp(92px,12.5vh,112px);padding:14px 18px 14px 14px;border-radius:32px;cursor:pointer;color:var(--ink);background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 22px 40px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;animation:nodeIn .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0ms)}
+.colB .skill-node{width:min(300px,100%)}
+.skill-node:hover{transform:scale(1.04);border-color:rgba(94,234,212,.55);box-shadow:0 30px 50px -22px rgba(0,0,0,.9),0 0 0 1px rgba(94,234,212,.12),0 0 26px rgba(94,234,212,.14)}
+.skill-node:focus-visible{outline:2px solid #5eead4;outline-offset:4px}
+.skill-node.active{border-color:rgba(94,234,212,.7);box-shadow:0 22px 40px -24px rgba(0,0,0,.85),0 0 0 1px rgba(94,234,212,.25),inset 0 1px 0 rgba(255,255,255,.2)}
+.skill-node.chosen{transform:scale(1.08);border-color:#5eead4;box-shadow:0 30px 60px -20px rgba(0,0,0,.9),0 0 34px rgba(94,234,212,.35)}
+.skill-node.add{border-style:dashed;border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.05)}
+.skill-node .ico{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(145deg,rgba(255,255,255,.4),rgba(255,255,255,.04)),var(--accent,rgba(139,123,255,.5));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 18px -10px rgba(0,0,0,.7)}
+.skill-node.add .ico{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.04));font-size:28px;font-weight:300}
+.skill-node .txt{min-width:0}
+.skill-node b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.skill-node small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px}
+.skill-node .del{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,6,24,.75);color:var(--ink);cursor:pointer;line-height:1;font-size:16px}
+
+/* shorter desktop screens: tighter cards so all nine fit */
+@media (min-width:861px) and (max-height:760px){
+  .skill-node{padding:10px 14px 10px 12px;height:clamp(78px,12vh,92px)}
+  .skill-node .ico{width:46px;height:46px;font-size:20px}
+  .skill-node small{font-size:12px}
+}
+
+/* tablets: hub on top, cards in two columns, Exercise full width */
+@media (max-width:860px){
+  .hubStage{flex:none;grid-template-columns:1fr 1fr;grid-template-rows:auto;align-items:start;row-gap:12px;column-gap:12px}
+  .hubCenter{grid-column:1/-1;grid-row:1;container-type:normal;display:flex;justify-content:center;padding:6px 0 10px}
+  .core{width:min(62vw,300px);font-size:22px}
+  .colL{grid-column:1;grid-row:2;justify-content:flex-start}
+  .colR{grid-column:2;grid-row:2;justify-content:flex-start}
+  .colB{grid-column:1/-1;grid-row:3}
+  .links{display:none}
+  .skill-node{height:auto;min-height:92px;padding:12px 14px}
+  .colB .skill-node{width:min(300px,100%)}
+}
+
+/* phones: one column of cards under the hub */
+@media (max-width:560px){
+  .hubStage{grid-template-columns:minmax(0,1fr)}
+  .colL{grid-column:1;grid-row:2}
+  .colR{grid-column:1;grid-row:3}
+  .colB{grid-column:1;grid-row:4}
+  .core{width:min(72vw,280px)}
+}
+
+.warp{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 50%,rgba(124,108,240,.35),rgba(11,7,22,.96) 70%);opacity:0;transition:opacity .45s ease;pointer-events:none}
+.warp.on{opacity:1}
+#workspace:not(.hidden){animation:wsIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+.modal{width:min(480px,100%);padding:24px;border-radius:28px;display:grid;gap:14px;animation:modalIn .35s cubic-bezier(.2,.8,.2,1) backwards}
+.mHead{display:flex;gap:14px;align-items:flex-start}
+.mIcon{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#0b0716;background:linear-gradient(145deg,#b5a8ff,#5eead4)}
+.mHead .x{background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.err{color:#ff8fb0;font-size:13px;margin:0;min-height:1.2em}
+.mFoot{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+
+/* overlay and toasts */
+.scrim{position:fixed;inset:0;background:rgba(6,3,16,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:20;perspective:1200px}
+.dialog{width:min(640px,100%);max-height:80vh;display:flex;flex-direction:column;padding:22px;gap:14px;animation:pop .45s both}
+.dialog .log{max-height:none}
+.toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;gap:10px;z-index:30;width:min(460px,92vw)}
+.toast{padding:14px 18px;border-radius:20px;font-size:14px;animation:pop .45s both}
+.toast.err{border-color:rgba(255,122,168,.85)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="floor"></div></div>
+
+<main class="app" id="hub">
+  <header class="hubHead" id="hubHead">
+    <div class="brandRow">
+      <div class="logo" aria-hidden="true">S</div>
+      <div>
+        <div class="kicker">Skillglow</div>
+        <h1>Choose Your Skill</h1>
+        <p class="sub">Every skill is a new journey. Choose one and start growing.</p>
+      </div>
+    </div>
+  </header>
+  <section class="hubStage" id="hubStage" aria-label="Skill map">
+    <svg class="links" id="links" aria-hidden="true"></svg>
+    <div class="colL" id="colLeft"></div>
+    <div class="hubCenter"><div class="core" aria-hidden="true"><span>Skill Development System</span></div></div>
+    <div class="colR" id="colRight"></div>
+    <div class="colB" id="colBottom"></div>
+  </section>
+</main>
+
+<main class="app hidden" id="workspace">
+
+  <header class="glass top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">S</div>
+      <div><div class="muted" style="font-size:13px">Skillglow</div><h1>Voice coach</h1></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn small" id="hubBtn">← Skills</button>
+      <span class="pill"><span class="dot" id="conDot"></span><span id="conText">Checking server</span></span>
+      <span class="clock" id="clock">00:00</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="glass stage tilt" aria-live="polite">
+      <div class="orbWrap">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="ring r2" aria-hidden="true"></div>
+        <button class="orb" id="orb" disabled aria-label="Start talking">Start a call</button>
+      </div>
+      <div class="state" id="stateText">Ready when you are</div>
+      <p class="hint" id="hintText">Press Start call, then tap the orb or hold Space to talk.</p>
+      <div class="controls">
+        <button class="btn primary" id="startBtn">Start call</button>
+        <button class="btn danger hidden" id="endBtn">End call</button>
+        <button class="btn" id="muteBtn" aria-pressed="false">Voice on</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="mTurns">0</b><span>coach replies</span></div>
+        <div class="metric"><b id="mLat">–</b><span>last reply (s)</span></div>
+        <div class="metric"><b id="mWords">0</b><span>words you said</span></div>
+      </div>
+    </section>
+
+    <section class="glass panel tilt">
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="transcript" aria-selected="true">Transcript</button>
+        <button class="tab" role="tab" data-tab="plan" aria-selected="false">Plan</button>
+        <button class="tab" role="tab" data-tab="progress" aria-selected="false">Progress</button>
+        <button class="tab" role="tab" data-tab="timetable" aria-selected="false">Timetable</button>
+        <button class="tab" role="tab" data-tab="sessions" aria-selected="false">Sessions</button>
+        <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      </nav>
+
+      <div class="pane" id="tab-transcript">
+        <div class="log" id="log"></div>
+        <div class="composer">
+          <input id="typed" placeholder="Type a message instead" aria-label="Type a message">
+          <button class="btn primary" id="sendBtn" disabled>Send</button>
+        </div>
+      </div>
+
+      <div class="pane hidden" id="tab-plan">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>Your 3-step plan</h2>
+          <button class="btn small" id="planBtn" disabled>Build from this call</button>
+        </div>
+        <p class="muted" style="font-size:14px;margin:8px 0 16px">Finish a call with at least two exchanges, then build a plan. Tick steps off as you go.</p>
+        <div class="plan" id="planList"></div>
+      </div>
+
+      <div class="pane hidden" id="tab-progress">
+        <div class="stats" id="statGrid"></div>
+        <div class="card" style="margin-top:14px">
+          <h2>Last 14 days</h2>
+          <div id="chart" style="margin-top:10px"></div>
+          <div class="legend">
+            <span><i class="sw bar"></i>Minutes practised</span>
+            <span><i class="sw line"></i>Timetable completed (%, right side)</span>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h2>Timeline</h2>
+          <div class="tl" id="timeline"></div>
+        </div>
+      </div>
+
+      <div class="pane hidden" id="tab-timetable">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2>Today's timetable</h2>
+            <span class="muted" id="ttSummary" style="font-size:14px"></span>
+          </div>
+          <div class="slots" id="slotList" style="margin-top:14px"></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h2 style="font-size:19px">Add a slot</h2>
+          <div class="addRow">
+            <input type="time" id="slotTime" aria-label="Time">
+            <input id="slotName" placeholder="Activity, e.g. Hindi words" aria-label="Activity">
+            <input type="number" id="slotMins" min="1" max="180" value="15" aria-label="Minutes">
+            <button class="btn primary small" id="slotAdd">Add</button>
+          </div>
+          <div style="margin-top:14px"><button class="btn small" id="slotReset">Restore default timetable</button></div>
+        </div>
+      </div>
+
+      <div class="pane hidden" id="tab-sessions">
+        <h2>Saved calls</h2>
+        <p class="muted" style="font-size:14px;margin:8px 0 16px">Calls are saved in this browser, up to 20.</p>
+        <div class="sessions" id="sessionList"></div>
+      </div>
+
+      <div class="pane hidden" id="tab-settings">
+        <div class="setgrid">
+          <label class="field">Coach type
+            <select id="mode">
+              <option value="skill">Skill coach</option>
+              <option value="language">Language tutor</option>
+              <option value="exercise">Exercise coach</option>
+              <option value="cooking">Cooking coach</option>
+            </select>
+          </label>
+          <label class="field">Spoken language
+            <select id="lang">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="te-IN">Telugu</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="kn-IN">Kannada</option>
+              <option value="ml-IN">Malayalam</option>
+              <option value="bn-IN">Bengali</option>
+              <option value="mr-IN">Marathi</option>
+              <option value="gu-IN">Gujarati</option>
+              <option value="pa-IN">Punjabi</option>
+              <option value="od-IN">Odia</option>
+            </select>
+          </label>
+          <label class="field">Your goal
+            <input id="goal" placeholder="e.g. speak basic Hindi in 3 months">
+          </label>
+          <label class="field">Voice
+            <input id="speaker" placeholder="simran_en_customer">
+          </label>
+          <p class="dim" style="font-size:13px;margin:0">Settings are saved in this browser. The API key is never stored here; it stays on the server.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<audio id="player" class="hidden"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const cfg = Object.assign({ mode: 'skill', lang: 'en-IN', goal: '', speaker: 'simran_en_customer' }, LS.get('vc-cfg', {}));
+const S = {
+  on: false, busy: false, state: 'idle', start: 0, clockId: null,
+  history: [], lines: [], turns: 0, words: 0, lat: null, muted: false,
+  mr: null, stream: null, chunks: [], autoStop: null,
+  actx: null, src: null, analyser: null, raf: null,
+  plan: LS.get('vc-plan', []), sessions: LS.get('vc-sessions', []), tab: 'transcript'
+};
+
+/* ---------- helpers ---------- */
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'glass toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+function fmt(sec) {
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+async function post(url, body, raw) {
+  const res = await fetch(url, raw
+    ? { method: 'POST', headers: { 'Content-Type': body.type || 'audio/webm' }, body }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+  return data;
+}
+
+/* ---------- state + UI ---------- */
+const LABELS = {
+  idle: ['Ready when you are', 'Press Start call, then tap the orb or hold Space to talk.', ''],
+  listening: ['Listening', 'Speak naturally. Tap the orb again when you finish.', 'listening'],
+  thinking: ['Thinking', 'Your coach is preparing a reply.', 'thinking'],
+  speaking: ['Speaking', 'Tap the orb to interrupt and answer.', 'speaking'],
+  ready: ['Your turn', 'Tap the orb or hold Space to answer.', '']
+};
+function setState(name) {
+  S.state = name;
+  const [label, hint, cls] = LABELS[name];
+  $('stateText').textContent = label;
+  $('hintText').textContent = hint;
+  const orb = $('orb');
+  orb.className = 'orb' + (cls ? ' ' + cls : '');
+  orb.textContent = name === 'listening' ? 'Send' : (name === 'idle' ? 'Start a call' : (name === 'thinking' ? '...' : 'Talk'));
+  orb.disabled = !S.on || name === 'thinking';
+  $('sendBtn').disabled = !S.on || name === 'thinking' || name === 'listening';
+}
+function setConnection(ok, text) {
+  $('conDot').className = 'dot ' + (ok === null ? '' : ok ? 'ok' : 'bad');
+  $('conText').textContent = text;
+}
+function addLine(who, text) {
+  S.lines.push({ who, text });
+  const d = document.createElement('div');
+  d.className = 'bubble ' + who;
+  const w = document.createElement('span');
+  w.className = 'who';
+  w.textContent = who === 'you' ? 'You' : 'Coach';
+  d.appendChild(w);
+  d.appendChild(document.createTextNode(text));
+  $('log').appendChild(d);
+  $('log').scrollTop = $('log').scrollHeight;
+  if (who === 'you') { S.words += text.split(/\s+/).filter(Boolean).length; }
+  updateMetrics();
+}
+function renderLog() {
+  $('log').innerHTML = '';
+  S.lines.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'bubble ' + l.who;
+    const w = document.createElement('span');
+    w.className = 'who';
+    w.textContent = l.who === 'you' ? 'You' : 'Coach';
+    d.appendChild(w);
+    d.appendChild(document.createTextNode(l.text));
+    $('log').appendChild(d);
+  });
+}
+function updateMetrics() {
+  $('mTurns').textContent = S.turns;
+  $('mLat').textContent = S.lat === null ? '–' : S.lat.toFixed(1);
+  $('mWords').textContent = S.words;
+  $('planBtn').disabled = S.turns < 2;
+}
+function switchTab(name) {
+  S.tab = name;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  ['transcript', 'plan', 'progress', 'timetable', 'sessions', 'settings'].forEach(n => $('tab-' + n).classList.toggle('hidden', n !== name));
+  if (name === 'sessions') renderSessions();
+  if (name === 'plan') renderPlan();
+  if (name === 'progress') renderProgress();
+  if (name === 'timetable') renderTimetable();
+}
+
+/* ---------- mic level meter drives the orb ---------- */
+function startMeter(stream) {
+  try {
+    S.actx = new (window.AudioContext || window.webkitAudioContext)();
+    S.src = S.actx.createMediaStreamSource(stream);
+    S.analyser = S.actx.createAnalyser();
+    S.analyser.fftSize = 256;
+    S.src.connect(S.analyser);
+    const buf = new Uint8Array(S.analyser.fftSize);
+    const tick = () => {
+      S.analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      const level = Math.min(1, Math.sqrt(sum / buf.length) * 4);
+      $('orb').style.setProperty('--s', (1 + level * 0.35).toFixed(3));
+      S.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { /* meter is optional */ }
+}
+function stopMeter() {
+  cancelAnimationFrame(S.raf);
+  if (S.actx) { S.actx.close().catch(() => {}); S.actx = null; }
+  $('orb').style.setProperty('--s', 1);
+}
+
+/* ---------- server status ---------- */
+async function checkStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    if (d.keyLoaded) setConnection(true, 'Connected to Sarvam');
+    else setConnection(false, 'Key missing on server');
+    if (!d.keyLoaded) toast('Set SARVAM_API_KEY in the terminal and restart server.py.', true);
+  } catch (e) {
+    setConnection(false, 'Server offline');
+    toast('Start the server with python server.py first.', true);
+  }
+}
+
+/* ---------- speech out ---------- */
+function speak(text, lang) {
+  if (S.muted) return Promise.resolve();
+  return post('/api/tts', { text, lang, speaker: cfg.speaker }).then(d => new Promise(resolve => {
+    const p = $('player');
+    p.src = 'data:audio/mp3;base64,' + d.audio;
+    const done = () => { p.onended = null; p.onerror = null; resolve(); };
+    p.onended = done; p.onerror = done;
+    p.play().catch(done);
+    S.stopSpeech = () => { p.pause(); done(); };
+  }));
+}
+
+/* ---------- conversation ---------- */
+async function askCoach(text, hidden) {
+  S.history.push({ role: 'user', content: text });
+  const t0 = performance.now();
+  const reply = await post('/api/chat', {
+    mode: cfg.mode, lang: cfg.lang, goal: cfg.goal, history: S.history.slice(-12)
+  });
+  S.lat = (performance.now() - t0) / 1000;
+  S.history.push({ role: 'assistant', content: reply.text });
+  return reply.text;
+}
+async function coachTurn(text, hidden) {
+  setState('thinking');
+  try {
+    if (!hidden) addLine('you', text);
+    const reply = await askCoach(text, hidden);
+    S.turns++;
+    addLine('coach', reply);
+    setState('speaking');
+    await speak(reply, cfg.lang);
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    if (S.on) setState('ready'); else setState('idle');
+    updateMetrics();
+  }
+}
+async function handleAudio(blob) {
+  if (blob.size < 2000) { toast('That was too short. Try again.', true); setState('ready'); return; }
+  setState('thinking');
+  try {
+    const r = await post('/api/stt', blob, true);
+    const text = (r.text || '').trim();
+    if (!text) { toast('I did not catch that. Please try again.', true); setState('ready'); return; }
+    await coachTurn(text, false);
+  } catch (e) {
+    toast(e.message, true);
+    setState('ready');
+  }
+}
+async function toggleMic() {
+  if (!S.on) return;
+  if (S.state === 'speaking' && S.stopSpeech) { S.stopSpeech(); }
+  if (S.mr && S.mr.state === 'recording') { clearTimeout(S.autoStop); S.mr.stop(); return; }
+  if (S.state === 'thinking') return;
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    toast('Microphone access was blocked. Allow it in your browser settings.', true);
+    return;
+  }
+  S.chunks = [];
+  S.mr = new MediaRecorder(S.stream);
+  S.mr.ondataavailable = e => { if (e.data && e.data.size) S.chunks.push(e.data); };
+  S.mr.onstop = () => {
+    stopMeter();
+    S.stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(S.chunks, { type: (S.mr.mimeType || 'audio/webm').split(';')[0] });
+    handleAudio(blob);
+  };
+  S.mr.start();
+  startMeter(S.stream);
+  setState('listening');
+  S.autoStop = setTimeout(() => { if (S.mr && S.mr.state === 'recording') S.mr.stop(); }, 28000);
+}
+
+/* ---------- call lifecycle ---------- */
+function startCall() {
+  if (S.on) return;
+  S.on = true;
+  S.start = Date.now();
+  $('startBtn').classList.add('hidden');
+  $('endBtn').classList.remove('hidden');
+  S.clockId = setInterval(() => $('clock').textContent = fmt(Math.floor((Date.now() - S.start) / 1000)), 1000);
+  coachTurn('Start the call. Greet me warmly and ask one question about my goal.', true);
+}
+function endCall() {
+  if (!S.on) return;
+  S.on = false;
+  clearInterval(S.clockId);
+  if (S.mr && S.mr.state === 'recording') { S.mr.stop(); }
+  if (S.stopSpeech) S.stopSpeech();
+  const secs = Math.floor((Date.now() - S.start) / 1000);
+  $('clock').textContent = fmt(secs);
+  $('startBtn').classList.remove('hidden');
+  $('endBtn').classList.add('hidden');
+  recordCall(secs);
+  if (S.turns > 0) {
+    S.sessions.unshift({ id: Date.now(), date: new Date().toLocaleString(), secs, turns: S.turns, lines: S.lines.slice(-200), plan: null });
+    S.sessions = S.sessions.slice(0, 20);
+    LS.set('vc-sessions', S.sessions);
+    toast('Call saved to Sessions.');
+  }
+  setState('idle');
+  updateMetrics();
+}
+function resetConversation() {
+  S.history = []; S.lines = []; S.turns = 0; S.words = 0; S.lat = null;
+  $('log').innerHTML = '';
+  updateMetrics();
+}
+
+/* ---------- plan builder ---------- */
+async function buildPlan() {
+  $('planBtn').disabled = true;
+  $('planBtn').textContent = 'Building...';
+  try {
+    const text = await askCoach('Based on our conversation, give me a plan for the next three days. Write exactly three short sentences, one per day, each a single concrete action.', true);
+    const steps = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+    S.plan = steps.map(t => ({ text: t, done: false }));
+    LS.set('vc-plan', S.plan);
+    addEvent('Built a 3-day plan');
+    switchTab('plan');
+    toast('Plan created.');
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $('planBtn').textContent = 'Build from this call';
+    updateMetrics();
+  }
+}
+function renderPlan() {
+  const list = $('planList');
+  list.innerHTML = '';
+  if (!S.plan.length) {
+    list.innerHTML = '<p class="muted">No plan yet. Finish a call and tap Build from this call.</p>';
+    return;
+  }
+  S.plan.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'step' + (s.done ? ' done' : '');
+    row.innerHTML = '<button class="tick" aria-label="Mark step ' + (i + 1) + ' done">' + (s.done ? '✓' : '') + '</button>'
+      + '<div><small>Day ' + (i + 1) + '</small><p></p></div>';
+    row.querySelector('p').textContent = s.text;
+    row.querySelector('.tick').addEventListener('click', () => {
+      S.plan[i].done = !S.plan[i].done;
+      if (S.plan[i].done) addEvent('Completed plan step: ' + S.plan[i].text);
+      LS.set('vc-plan', S.plan);
+      renderPlan();
+    });
+    list.appendChild(row);
+  });
+}
+
+/* ---------- saved sessions ---------- */
+function renderSessions() {
+  const list = $('sessionList');
+  list.innerHTML = '';
+  if (!S.sessions.length) { list.innerHTML = '<p class="muted">No saved calls yet.</p>'; return; }
+  S.sessions.forEach(se => {
+    const row = document.createElement('div');
+    row.className = 'session';
+    const info = document.createElement('div');
+    const strong = document.createElement('div');
+    strong.style.fontWeight = '600';
+    strong.textContent = se.date;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = fmt(se.secs) + ' · ' + se.turns + ' coach replies';
+    info.appendChild(strong); info.appendChild(meta);
+    const open = document.createElement('button');
+    open.className = 'btn small';
+    open.textContent = 'View';
+    open.addEventListener('click', () => openSession(se));
+    const del = document.createElement('button');
+    del.className = 'btn small danger';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => {
+      S.sessions = S.sessions.filter(x => x.id !== se.id);
+      LS.set('vc-sessions', S.sessions);
+      renderSessions();
+    });
+    row.appendChild(info);
+    const btns = document.createElement('div');
+    btns.style.display = 'flex'; btns.style.gap = '8px';
+    btns.appendChild(open); btns.appendChild(del);
+    row.appendChild(btns);
+    list.appendChild(row);
+  });
+}
+function openSession(se) {
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  scrim.innerHTML = '<div class="glass dialog" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center"><h2></h2><button class="btn small" data-close>Close</button></div><div class="log"></div></div>';
+  scrim.querySelector('h2').textContent = se.date;
+  const log = scrim.querySelector('.log');
+  se.lines.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'bubble ' + l.who;
+    const w = document.createElement('span'); w.className = 'who'; w.textContent = l.who === 'you' ? 'You' : 'Coach';
+    d.appendChild(w); d.appendChild(document.createTextNode(l.text));
+    log.appendChild(d);
+  });
+  const close = () => scrim.remove();
+  scrim.addEventListener('click', e => { if (e.target === scrim || e.target.dataset.close !== undefined) close(); });
+  document.body.appendChild(scrim);
+}
+
+/* ---------- progress, timeline and timetable ---------- */
+const p2 = n => String(n).padStart(2, '0');
+const DEFAULT_SLOTS = [
+  { id: 's1', time: '07:00', act: "Warm up and review yesterday's words", mins: 10 },
+  { id: 's2', time: '13:00', act: 'Focused practice session', mins: 20 },
+  { id: 's3', time: '19:00', act: 'Voice call with your coach', mins: 15 },
+  { id: 's4', time: '21:00', act: 'Write down one thing you learned', mins: 5 }
+];
+const P = LS.get('vc-progress', { days: {}, slots: DEFAULT_SLOTS, events: [] });
+if (!P.slots || !P.slots.length) P.slots = DEFAULT_SLOTS.map(s => ({ ...s }));
+if (!P.days) P.days = {};
+if (!P.events) P.events = [];
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function keyOf(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function today() { return keyOf(new Date()); }
+function shift(k, n) { const d = new Date(k + 'T00:00'); d.setDate(d.getDate() + n); return keyOf(d); }
+function dayRec(k) { return P.days[k] || (P.days[k] = { calls: 0, callMins: 0, slots: [] }); }
+function slotMins(k) {
+  const d = P.days[k];
+  return d ? P.slots.filter(s => d.slots.includes(s.id)).reduce((a, s) => a + s.mins, 0) : 0;
+}
+function dayMins(k) { const d = P.days[k]; return d ? d.callMins + slotMins(k) : 0; }
+function dayPct(k) {
+  if (!P.slots.length) return 0;
+  const d = P.days[k];
+  const n = d ? P.slots.filter(s => d.slots.includes(s.id)).length : 0;
+  return Math.round(n / P.slots.length * 100);
+}
+function saveP() { LS.set('vc-progress', P); }
+function addEvent(text) {
+  P.events.unshift({ date: today(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), text });
+  P.events = P.events.slice(0, 200);
+  saveP();
+}
+function recordCall(secs) {
+  if (S.turns < 1) return;
+  const d = dayRec(today());
+  d.calls++;
+  d.callMins += Math.max(1, Math.round(secs / 60));
+  addEvent('Call with coach (' + fmt(secs) + ')');
+  saveP();
+}
+function streak() {
+  let k = today();
+  if (!dayMins(k)) k = shift(k, -1);
+  let n = 0;
+  while (dayMins(k) > 0) { n++; k = shift(k, -1); }
+  return n;
+}
+function renderProgress() {
+  const keys = Object.keys(P.days);
+  const total = keys.reduce((a, k) => a + dayMins(k), 0);
+  const calls = keys.reduce((a, k) => a + P.days[k].calls, 0);
+  const best = keys.reduce((a, k) => Math.max(a, dayMins(k)), 0);
+  $('statGrid').innerHTML = [[total, 'total minutes'], [streak() + 'd', 'current streak'], [calls, 'coach calls'], [best, 'best day (min)']]
+    .map(([v, l]) => '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>').join('');
+  renderChart();
+  $('timeline').innerHTML = P.events.length
+    ? P.events.slice(0, 40).map(e => '<div><time>' + esc(e.date) + ' · ' + esc(e.time) + '</time><span>' + esc(e.text) + '</span></div>').join('')
+    : '<p class="muted" style="margin:0">Events appear here as you take calls, build plans, and finish timetable slots.</p>';
+}
+function renderChart() {
+  const W = 640, H = 240, L = 40, R = 40, T = 14, B = 30;
+  const pw = W - L - R, ph = H - T - B;
+  const days = [];
+  for (let i = 13; i >= 0; i--) days.push(shift(today(), -i));
+  const mins = days.map(dayMins), pcts = days.map(dayPct);
+  const max = Math.max(30, ...mins);
+  const bw = pw / days.length;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Minutes practised and timetable completion, last 14 days">';
+  s += '<defs><linearGradient id="barFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fd0c9"/><stop offset="1" stop-color="#8b7bff" stop-opacity=".55"/></linearGradient></defs>';
+  [0, 0.5, 1].forEach(f => {
+    const y = T + ph * (1 - f);
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.12)"/>';
+    s += '<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="rgba(246,241,234,.6)" font-size="11">' + Math.round(max * f) + '</text>';
+  });
+  s += '<text x="' + (W - R + 6) + '" y="' + (T + 4) + '" fill="rgba(255,181,71,.9)" font-size="11">100%</text>';
+  s += '<text x="' + (W - R + 6) + '" y="' + (T + ph + 4) + '" fill="rgba(255,181,71,.9)" font-size="11">0%</text>';
+  days.forEach((k, i) => {
+    const x = L + i * bw + bw * 0.2, w = bw * 0.6, h = mins[i] / max * ph, y = T + ph - h;
+    s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="url(#barFill)"><title>' + k + ': ' + mins[i] + ' min, ' + pcts[i] + '% of timetable</title></rect>';
+    s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" fill="rgba(246,241,234,.6)" font-size="11">' + new Date(k + 'T00:00').getDate() + '</text>';
+  });
+  const pts = pcts.map((p, i) => [L + i * bw + bw / 2, T + ph - p / 100 * ph]);
+  s += '<polyline fill="none" stroke="#ffb547" stroke-width="2.5" stroke-linejoin="round" points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+  pts.forEach(p => { s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#ffb547"/>'; });
+  s += '</svg>';
+  $('chart').innerHTML = s;
+}
+function toggleSlot(id) {
+  const d = dayRec(today());
+  const i = d.slots.indexOf(id);
+  const slot = P.slots.find(x => x.id === id);
+  if (i > -1) d.slots.splice(i, 1);
+  else { d.slots.push(id); if (slot) addEvent('Finished: ' + slot.act + ' (' + slot.mins + ' min)'); }
+  saveP();
+  renderTimetable();
+  renderProgress();
+}
+function renderTimetable() {
+  const k = today(), d = dayRec(k);
+  const slots = [...P.slots].sort((a, b) => a.time.localeCompare(b.time));
+  const doneN = slots.filter(s => d.slots.includes(s.id)).length;
+  $('ttSummary').textContent = doneN + ' of ' + slots.length + ' done today · ' + dayMins(k) + ' min practised';
+  $('slotList').innerHTML = slots.length
+    ? slots.map(s => {
+        const on = d.slots.includes(s.id);
+        return '<div class="slot' + (on ? ' done' : '') + '">'
+          + '<button class="chk" data-slot="' + esc(s.id) + '" aria-label="Mark done: ' + esc(s.act) + '" aria-pressed="' + on + '">' + (on ? '✓' : '') + '</button>'
+          + '<span class="when">' + esc(s.time) + '</span>'
+          + '<span class="act">' + esc(s.act) + '</span>'
+          + '<span class="mins">' + s.mins + ' min</span>'
+          + '<button class="btn small danger" data-del="' + esc(s.id) + '" aria-label="Delete slot">×</button></div>';
+      }).join('')
+    : '<p class="muted" style="margin:0">No slots yet. Add one below.</p>';
+}
+function bindProgress() {
+  $('slotList').addEventListener('click', e => {
+    const c = e.target.closest('[data-slot]');
+    const x = e.target.closest('[data-del]');
+    if (c) toggleSlot(c.dataset.slot);
+    if (x) {
+      P.slots = P.slots.filter(s => s.id !== x.dataset.del);
+      saveP(); renderTimetable(); renderProgress();
+    }
+  });
+  $('slotAdd').addEventListener('click', () => {
+    const act = $('slotName').value.trim();
+    if (!act) { toast('Name the activity first.', true); return; }
+    const time = $('slotTime').value || '12:00';
+    const mins = Math.min(180, Math.max(1, parseInt($('slotMins').value, 10) || 10));
+    P.slots.push({ id: 's' + Date.now(), time, act, mins });
+    $('slotName').value = '';
+    saveP(); renderTimetable(); renderProgress();
+    toast('Slot added.');
+  });
+  $('slotReset').addEventListener('click', () => {
+    P.slots = DEFAULT_SLOTS.map(s => ({ ...s }));
+    saveP(); renderTimetable(); renderProgress();
+    toast('Default timetable restored.');
+  });
+}
+
+/* ---------- skill hub: every skill is a node ---------- */
+const DEFAULT_SKILLS = [
+  { id: 'language', name: 'Language', icon: '🗣️', desc: 'Reading, writing and speaking', mode: 'language' },
+  { id: 'exercise', name: 'Exercise', icon: '🏋️', desc: 'Routines and rest days', mode: 'exercise' },
+  { id: 'cooking', name: 'Cooking', icon: '🍳', desc: 'Recipes by effort', mode: 'cooking' },
+  { id: 'music', name: 'Music', icon: '🎵', desc: 'Instrument and theory basics', mode: 'skill' },
+  { id: 'coding', name: 'Coding', icon: '💻', desc: 'Programming fundamentals', mode: 'skill' },
+  { id: 'drawing', name: 'Drawing', icon: '🎨', desc: 'Sketching and colour', mode: 'skill' },
+  { id: 'speaking', name: 'Public Speaking', icon: '🎤', desc: 'Confidence on stage', mode: 'skill' },
+  { id: 'communication', name: 'Communication', icon: '💬', desc: 'Clear, warm conversations', mode: 'skill' }
+];
+const SVGNS = 'http://www.w3.org/2000/svg';
+function allSkills() { return DEFAULT_SKILLS.concat(LS.get('vc-custom-skills', [])); }
+
+const PALETTE = ['rgba(139,123,255,.55)', 'rgba(63,208,201,.5)', 'rgba(255,122,168,.5)', 'rgba(110,168,255,.5)'];
+const ACCENT = {
+  language: 'rgba(139,123,255,.55)', exercise: 'rgba(255,122,168,.5)', cooking: 'rgba(255,184,107,.5)',
+  music: 'rgba(157,140,255,.55)', coding: 'rgba(63,208,201,.5)', drawing: 'rgba(255,122,168,.45)',
+  speaking: 'rgba(110,168,255,.5)', communication: 'rgba(63,208,201,.4)'
+};
+const DEFAULT_IDS = ['language', 'exercise', 'cooking', 'music', 'coding', 'drawing', 'speaking', 'communication'];
+
+function makeCard(s, idx) {
+  const card = document.createElement('div');
+  card.className = 'skill-node' + (s.add ? ' add' : '') + (!s.add && cfg.skillId === s.id ? ' active' : '');
+  card.style.setProperty('--accent', s.add ? 'rgba(255,255,255,.2)' : (ACCENT[s.id] || PALETTE[idx % PALETTE.length]));
+  card.style.setProperty('--d', (idx * 90) + 'ms');
+  card.setAttribute('role', 'button');
+  card.tabIndex = 0;
+  if (s.add) {
+    card.innerHTML = '<div class="ico">＋</div><div class="txt"><b>Add a skill</b><small>Create your own learning path</small></div>';
+    card.addEventListener('click', openAddSkill);
+  } else {
+    card.innerHTML = '<div class="ico">' + esc(s.icon) + '</div><div class="txt"><b>' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></div>';
+    card.setAttribute('aria-label', 'Start ' + s.name + ' coach');
+    card.addEventListener('click', () => openSkill(s, card));
+    if (s.custom) {
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', 'Remove ' + s.name);
+      del.addEventListener('click', e => { e.stopPropagation(); removeCustom(s.id); });
+      card.appendChild(del);
+    }
+  }
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+  });
+  return card;
+}
+
+function renderHub() {
+  const colL = $('colLeft'), colR = $('colRight'), colB = $('colBottom');
+  colL.innerHTML = ''; colR.innerHTML = ''; colB.innerHTML = '';
+  // left: Cooking, Coding, Public Speaking, Add a Skill
+  // right: Music, Drawing, Communication, Language
+  // bottom: Exercise. Custom skills alternate between right and left.
+  const all = allSkills(), byId = {};
+  all.forEach(s => { byId[s.id] = s; });
+  const pick = ids => ids.map(id => byId[id]).filter(Boolean);
+  const left = pick(['cooking', 'coding', 'speaking']);
+  const right = pick(['music', 'drawing', 'communication', 'language']);
+  const bottom = pick(['exercise']);
+  all.filter(s => !DEFAULT_IDS.includes(s.id)).forEach((s, i) => (i % 2 === 0 ? right : left).push(s));
+  left.push({ id: '__add', add: true });
+  let idx = 0;
+  left.forEach(s => colL.appendChild(makeCard(s, idx++)));
+  right.forEach(s => colR.appendChild(makeCard(s, idx++)));
+  bottom.forEach(s => colB.appendChild(makeCard(s, idx++)));
+  drawLinks();
+  setTimeout(drawLinks, 900); // after the entrance animation settles
+}
+
+function addLinkPath(svg, sx, sy, ex, ey, c1x, c1y, c2x, c2y) {
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('d', 'M' + sx + ' ' + sy + ' C' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + ex + ' ' + ey);
+  svg.appendChild(path);
+  [[sx, sy, 2.6], [ex, ey, 3]].forEach(([x, y, r]) => {
+    const dot = document.createElementNS(SVGNS, 'circle');
+    dot.setAttribute('class', 'pt');
+    dot.setAttribute('cx', x);
+    dot.setAttribute('cy', y);
+    dot.setAttribute('r', r);
+    svg.appendChild(dot);
+  });
+}
+
+// connectors are measured from the rendered layout, so they always meet the hub and cards
+function drawLinks() {
+  const stage = $('hubStage'), svg = $('links'), core = document.querySelector('.core');
+  svg.innerHTML = '';
+  if (!core || !window.matchMedia('(min-width: 861px)').matches || $('hub').classList.contains('hidden')) return;
+  const sr = stage.getBoundingClientRect();
+  if (!sr.width) return;
+  svg.setAttribute('viewBox', '0 0 ' + sr.width + ' ' + sr.height);
+  const cr = core.getBoundingClientRect();
+  const cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2, R = cr.width / 2;
+  const box = el => {
+    const r = el.getBoundingClientRect();
+    return { l: r.left - sr.left, r: r.right - sr.left, t: r.top - sr.top, mx: r.left - sr.left + r.width / 2, my: r.top - sr.top + r.height / 2 };
+  };
+  stage.querySelectorAll('#colLeft .skill-node, #colRight .skill-node').forEach(card => {
+    const b = box(card);
+    const onLeft = card.parentElement.id === 'colLeft';
+    const ex = onLeft ? b.r : b.l, ey = b.my;
+    const dx = ex - cx, dy = ey - cy, len = Math.hypot(dx, dy) || 1;
+    const sx = cx + dx / len * R, sy = cy + dy / len * R;
+    const mx = (sx + ex) / 2;
+    addLinkPath(svg, sx, sy, ex, ey, mx, sy, mx, ey);
+  });
+  const bottomCard = $('colBottom').querySelector('.skill-node');
+  if (bottomCard) {
+    const b = box(bottomCard);
+    const sx = cx, sy = cy + R, ex = b.mx, ey = b.t;
+    const my = (sy + ey) / 2;
+    addLinkPath(svg, sx, sy, ex, ey, sx, my, ex, my);
+  }
+}
+
+function openSkill(s, el) {
+  if (S.on) { toast('End the call before switching skills.', true); return; }
+  if (document.querySelector('.warp')) return;
+  if (el) el.classList.add('chosen');
+  cfg.skillId = s.id;
+  cfg.mode = s.mode;
+  if (cfg.goalFor !== s.id || !cfg.goal) {
+    cfg.goal = 'Get better at ' + s.name.toLowerCase() + ' with a daily habit';
+    cfg.goalFor = s.id;
+  }
+  LS.set('vc-cfg', cfg);
+  $('mode').value = cfg.mode;
+  $('goal').value = cfg.goal;
+  const warp = document.createElement('div');
+  warp.className = 'warp';
+  document.body.appendChild(warp);
+  requestAnimationFrame(() => warp.classList.add('on'));
+  setTimeout(() => {
+    $('hub').classList.add('hidden');
+    $('workspace').classList.remove('hidden');
+    $('hubBtn').textContent = '← Skills · ' + s.name;
+    window.scrollTo(0, 0);
+    warp.classList.remove('on');
+    setTimeout(() => warp.remove(), 480);
+    toast(s.name + ' coach ready.');
+  }, 480);
+}
+
+function showHub() {
+  if (S.on) { toast('End the call before going back.', true); return; }
+  $('workspace').classList.add('hidden');
+  $('hub').classList.remove('hidden');
+  renderHub();
+  window.scrollTo(0, 0);
+}
+
+function openAddSkill() {
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  scrim.innerHTML = '<div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">'
+    + '<div class="mHead"><span class="mIcon" aria-hidden="true">＋</span>'
+    + '<div style="flex:1"><h2 id="mTitle">Create a skill</h2><p class="muted" style="margin:6px 0 0;font-size:14px">It appears on your skill map straight away.</p></div>'
+    + '<button class="x" data-x aria-label="Close">×</button></div>'
+    + '<label class="field">Skill name<input id="nsName" maxlength="40" placeholder="e.g. Photography" autocomplete="off"></label>'
+    + '<label class="field">Short description<input id="nsDesc" maxlength="60" placeholder="e.g. Composition and light"></label>'
+    + '<label class="field">Icon (optional)<input id="nsIcon" maxlength="4" placeholder="✨"></label>'
+    + '<p class="err" id="nsErr" role="alert"></p>'
+    + '<div class="mFoot"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok>Create skill</button></div>'
+    + '</div>';
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { document.removeEventListener('keydown', onKey); scrim.remove(); };
+  const err = msg => { scrim.querySelector('#nsErr').textContent = msg; };
+  const create = () => {
+    const name = scrim.querySelector('#nsName').value.trim();
+    if (!name) { err('Give your skill a name.'); scrim.querySelector('#nsName').focus(); return; }
+    if (allSkills().some(s => s.name.toLowerCase() === name.toLowerCase())) { err('You already have a skill with this name.'); return; }
+    const list = LS.get('vc-custom-skills', []);
+    list.push({
+      id: 'c' + Date.now(),
+      name,
+      icon: scrim.querySelector('#nsIcon').value.trim() || '✨',
+      desc: scrim.querySelector('#nsDesc').value.trim() || 'Your custom skill',
+      mode: 'skill',
+      custom: true
+    });
+    LS.set('vc-custom-skills', list);
+    close();
+    renderHub();
+    toast(name + ' node added.');
+  };
+  scrim.addEventListener('click', e => { if (e.target === scrim || e.target.hasAttribute('data-x')) close(); });
+  scrim.querySelector('[data-ok]').addEventListener('click', create);
+  scrim.querySelector('#nsName').addEventListener('keydown', e => { if (e.key === 'Enter') create(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(scrim);
+  scrim.querySelector('#nsName').focus();
+}
+
+function removeCustom(id) {
+  LS.set('vc-custom-skills', LS.get('vc-custom-skills', []).filter(s => s.id !== id));
+  if (cfg.skillId === id) { cfg.skillId = ''; LS.set('vc-cfg', cfg); }
+  renderHub();
+  toast('Node removed.');
+}
+
+function bindHub() {
+  $('hubBtn').addEventListener('click', showHub);
+  if (window.ResizeObserver) new ResizeObserver(() => drawLinks()).observe($('hubStage'));
+  window.addEventListener('resize', drawLinks);
+  const cur = allSkills().find(s => s.id === cfg.skillId);
+  $('hubBtn').textContent = cur ? '← Skills · ' + cur.name : '← Skills';
+  renderHub();
+}
+
+/* ---------- wiring ---------- */
+function bindSettings() {
+  ['mode', 'lang', 'goal', 'speaker'].forEach(id => {
+    const el = $(id);
+    el.value = cfg[id];
+    el.addEventListener('change', () => { cfg[id] = el.value.trim(); LS.set('vc-cfg', cfg); });
+    if (id === 'goal' || id === 'speaker') el.addEventListener('input', () => { cfg[id] = el.value.trim(); LS.set('vc-cfg', cfg); });
+  });
+}
+
+$('startBtn').addEventListener('click', startCall);
+$('endBtn').addEventListener('click', endCall);
+$('orb').addEventListener('click', toggleMic);
+$('muteBtn').addEventListener('click', () => {
+  S.muted = !S.muted;
+  $('muteBtn').textContent = S.muted ? 'Voice off' : 'Voice on';
+  $('muteBtn').setAttribute('aria-pressed', String(S.muted));
+  if (S.muted && S.stopSpeech) S.stopSpeech();
+});
+$('sendBtn').addEventListener('click', () => {
+  const v = $('typed').value.trim();
+  if (!v || !S.on) return;
+  $('typed').value = '';
+  coachTurn(v, false);
+});
+$('typed').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
+$('planBtn').addEventListener('click', buildPlan);
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body && S.on) {
+    e.preventDefault();
+    toggleMic();
+  }
+});
+
+bindSettings();
+bindProgress();
+bindHub();
+renderLog();
+renderPlan();
+updateMetrics();
+setState('idle');
+checkStatus();
+</script>
+<script>
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.tilt').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ry', (x * 5).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+    });
+    el.addEventListener('pointerleave', function () {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  });
+})();
+</script>
+</body>
+</html>
