@@ -6,7 +6,7 @@ roadmaps, tasks, badges, vouchers, and social posters.
 """
 
 import json
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Body
 from typing import List, Optional, Dict, Any
 
 from app.database import get_db_connection, init_db
@@ -679,10 +679,10 @@ def get_streak_status(
 
 @router.post("/resources/generate/", response_model=dict, summary="Generate skill resources")
 def generate_resources(
-    skill: str,
-    level: str,
-    category: str,
-    goals: str,
+    skill: str = Body(...),
+    level: str = Body(...),
+    category: str = Body(...),
+    goals: str = Body(...),
     days: int = 7,
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
