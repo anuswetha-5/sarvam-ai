@@ -679,10 +679,10 @@ def get_streak_status(
 
 @router.post("/resources/generate/", response_model=dict, summary="Generate skill resources")
 def generate_resources(
-    skill: str,
-    level: str,
-    category: str,
-    goals: str,
+    skill: str = Body(...),
+    level: str = Body(...),
+    category: str = Body(...),
+    goals: str = Body(...),
     days: int = 7,
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
