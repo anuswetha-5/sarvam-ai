@@ -134,10 +134,8 @@ def create_roadmap(
 ):
     """Generate a customized daily roadmap using Sarvam AI."""
 
-    # Generate roadmap using Sarvam AI
     roadmap_data = sarvam.generate_roadmap(skill=skill, level=level, goals=goals, days=days)
 
-    # Save roadmap to database
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO roadmaps (user_id, skill, level_param, title, description, is_active) VALUES (?, ?, ?, ?, ?, ?)",
@@ -146,13 +144,19 @@ def create_roadmap(
     roadmap_id = cursor.lastrowid
     conn.commit()
 
-    # Create daily tasks based on roadmap (simple placeholder)
-    # In a full implementation, we'd parse roadmap_data to create tasks
-    for i in range(days):
-        cursor.execute(
-            "INSERT INTO daily_tasks (roadmap_id, task_title, task_type) VALUES (?, ?, ?)",
-            (roadmap_id, f"Day {i+1}: Practice {skill}", "general")
-        )
+    # Create daily tasks based on roadmap
+    if isinstance(roadmap_data, dict) and "daily_objectives" in roadmap_data:
+        for day_obj in roadmap_data["daily_objectives"]:
+            cursor.execute(
+                "INSERT INTO daily_tasks (roadmap_id, task_title, task_type) VALUES (?, ?, ?)",
+                (roadmap_id, day_obj.get("objective", f"Day {day_obj.get('day', 1)} task"), "general")
+            )
+    else:
+        for i in range(days):
+            cursor.execute(
+                "INSERT INTO daily_tasks (roadmap_id, task_title, task_type) VALUES (?, ?, ?)",
+                (roadmap_id, f"Day {i+1}: Practice {skill}", "general")
+            )
     conn.commit()
 
     return {
@@ -185,6 +189,32 @@ def get_roadmap(roadmap_id: int, conn=Depends(get_db)):
     }
 
 
+@router.get("/roadmaps/user/{user_id}", response_model=dict, summary="Get user's roadmaps")
+def get_user_roadmaps(user_id: int, conn=Depends(get_db)):
+    """Get all roadmaps for a user."""
+    cursor = conn.cursor()
+    rows = cursor.execute(
+        "SELECT * FROM roadmaps WHERE user_id = ? ORDER BY created_at DESC",
+        (user_id,)
+    ).fetchall()
+
+    return {
+        "roadmaps": [
+            {
+                "id": r["id"],
+                "user_id": r["user_id"],
+                "skill": r["skill"],
+                "level": r["level_param"],
+                "title": r["title"],
+                "description": r["description"],
+                "is_active": r["is_active"],
+                "created_at": r["created_at"]
+            }
+            for r in rows
+        ]
+    }
+
+
 # =========================================================================
 # Mini-Test Routes
 # =========================================================================
@@ -200,11 +230,10 @@ def conduct_mini_test(
 
     test_data = sarvam.conduct_mini_test(topic=topic, difficulty=difficulty)
 
-    # Save test to database
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO test_scores (user_id, roadmap_id, task_id, score, max_score, percentage, feedback) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (1, None, None, None, None, None, json.dumps(test_data))
+        "INSERT INTO test_scores (user_id, score, max_score, percentage, feedback) VALUES (?, ?, ?, ?, ?)",
+        (1, None, None, None, json.dumps(test_data))
     )
     conn.commit()
 
@@ -217,7 +246,7 @@ def conduct_mini_test(
 @router.post("/tests/analyze/", response_model=dict, summary="Analyze test scores")
 def analyze_scores(
     user_id: int,
-    scores: list,
+    scores: List[dict],
     skill: str,
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
@@ -226,7 +255,6 @@ def analyze_scores(
 
     analysis = sarvam.analyze_test_scores(scores=scores, skill=skill)
 
-    # Save analysis to database
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO test_scores (user_id, score, max_score, percentage, feedback) VALUES (?, ?, ?, ?, ?)",
@@ -247,21 +275,19 @@ def analyze_scores(
 @router.post("/posters/", response_model=dict, summary="Generate a social poster")
 def generate_poster(
     user_id: int,
-    poster_type: str,  # 'fitness', 'cooking', 'coding', 'general'
+    poster_type: str,
     canvas_data: Dict[str, Any],
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
 ):
     """Generate a social media poster using HTML5 Canvas and Sarvam AI."""
 
-    # Generate caption using Sarvam AI
     caption_data = sarvam.write_social_caption(
         theme=poster_type,
         skill=canvas_data.get("skill", "my skill"),
         streak=canvas_data.get("streak", 0)
     )
 
-    # Create poster record
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO social_posters (user_id, title, description, poster_type, canvas_data) VALUES (?, ?, ?, ?, ?)",
@@ -317,11 +343,10 @@ def tts_pronounce(
 
     result = sarvam.tts_pronunciation(word=text, language=language)
 
-    # Save voice log
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO voice_logs (user_id, audio_url, transcript) VALUES (?, ?, ?)",
-        (user_id, f"audio_{user_id}.wav", text)
+        (1, f"audio_1.wav", text)
     )
     conn.commit()
 
@@ -354,7 +379,6 @@ def voice_checkin(
         language_code=language_code
     )
 
-    # Save voice log
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO voice_logs (user_id, audio_url, transcript, task_id) VALUES (?, ?, ?, ?)",
@@ -387,9 +411,6 @@ def translate_content(
 
     result = sarvam.translate_text(text=content, target_language=target_language, source_language=source_language)
 
-    # Save translation log if needed
-    # ...
-
     return {
         "success": result.get("success", False),
         "original_text": result.get("original_text", content),
@@ -408,7 +429,6 @@ def translate_roadmap_endpoint(
 ):
     """Translate a generated roadmap to an Indian language."""
 
-    # Get the roadmap
     cursor = conn.cursor()
     roadmap_row = cursor.execute(
         "SELECT * FROM roadmaps WHERE id = ?", (roadmap_id,)
@@ -417,7 +437,6 @@ def translate_roadmap_endpoint(
     if not roadmap_row:
         raise HTTPException(status_code=404, detail="Roadmap not found")
 
-    # Translate the roadmap
     roadmap_dict = dict(roadmap_row)
     translated = sarvam.translate_roadmap(roadmap=roadmap_dict, target_language=target_language)
 
@@ -443,7 +462,6 @@ def earn_badge(
 
     cursor = conn.cursor()
 
-    # Check if badge exists
     badge_row = cursor.execute(
         "SELECT * FROM badges WHERE name = ?", (badge_name,)
     ).fetchone()
@@ -451,7 +469,6 @@ def earn_badge(
     if not badge_row:
         raise HTTPException(status_code=404, detail=f"Badge '{badge_name}' not found")
 
-    # Check if already earned
     already_earned = cursor.execute(
         "SELECT id FROM user_badges WHERE user_id = ? AND badge_id = ?",
         (user_id, badge_row["id"])
@@ -460,13 +477,11 @@ def earn_badge(
     if already_earned:
         return {"message": f"Badge '{badge_name}' already earned"}
 
-    # Award the badge
     cursor.execute(
         "INSERT INTO user_badges (user_id, badge_id) VALUES (?, ?)",
         (user_id, badge_row["id"])
     )
 
-    # Update user streak/points
     cursor.execute(
         "UPDATE users SET total_points = total_points + 10, streak_days = greatest(streak_days, 1) WHERE id = ?",
         (user_id,)
@@ -493,7 +508,6 @@ def redeem_voucher(
 
     cursor = conn.cursor()
 
-    # Check user points
     user_row = cursor.execute(
         "SELECT total_points FROM users WHERE id = ?", (user_id,)
     ).fetchone()
@@ -507,16 +521,14 @@ def redeem_voucher(
             detail=f"Insufficient points. You have {user_row['total_points']}, need {cost_points}"
         )
 
-    # Create voucher record
     cursor.execute(
         "INSERT INTO vouchers (user_id, title, description, cost_points, redeemed) VALUES (?, ?, ?, ?, ?)",
         (user_id, voucher_title, f"Redeemed voucher: {voucher_title}", cost_points, True)
     )
 
-    # Deduct points
     cursor.execute(
-        "UPDATE users SET total_points = total_points - cost_points WHERE id = ?",
-        (user_id,)
+        "UPDATE users SET total_points = total_points - ? WHERE id = ?",
+        (cost_points, user_id)
     )
 
     conn.commit()
@@ -541,7 +553,6 @@ def daily_checkin(
     """Record a daily streak check-in."""
     cursor = conn.cursor()
 
-    # Get current user data
     user_row = cursor.execute(
         "SELECT * FROM users WHERE id = ?", (user_id,)
     ).fetchone()
@@ -553,33 +564,26 @@ def daily_checkin(
     today = date.today()
     last_active = user_row["last_active"]
 
-    # Check if last active was yesterday or earlier
     if last_active:
         last_date = last_active.date() if hasattr(last_active, 'date') else last_active
         days_diff = (today - last_date).days
     else:
-        days_diff = 999  # First time
+        days_diff = 999
 
-    # Update streak
     if days_diff <= 1:
-        # User checked in within 1-2 days - maintain or increment streak
         new_streak = user_row["streak_days"] + 1 if days_diff == 1 else user_row["streak_days"]
     else:
-        # Streak broken, reset to 1
         new_streak = 1
 
-    # Update user in database
     cursor.execute(
         "UPDATE users SET streak_days = ?, last_active = ?, total_points = total_points + 5 WHERE id = ?",
         (new_streak, datetime.utcnow().isoformat(), user_id)
     )
     conn.commit()
 
-    # Award points for consistency
     total_points = user_row["total_points"] + 5
 
-    # Check for badge upgrades (simplified - check streak milestones)
-    # 3-day, 7-day, 30-day badges
+    # Check for streak badges
     streak_badges = ["3-Day Streak", "7-Day Streak", "30-Day Streak"]
     earned_badge_names = [b["name"] for b in cursor.execute(
         "SELECT name FROM badges WHERE category = 'streak'"
@@ -587,9 +591,7 @@ def daily_checkin(
 
     new_badges = [b for b in streak_badges if b not in earned_badge_names and new_streak >= int(b.split("-")[1].strip())]
 
-    # Award new badges
     for badge_name in new_badges:
-        # Check if badge exists
         badge_row = cursor.execute(
             "SELECT * FROM badges WHERE name = ?", (badge_name,)
         ).fetchone()
@@ -604,7 +606,8 @@ def daily_checkin(
         "streak_days": new_streak,
         "total_points": total_points,
         "streak_continued": days_diff <= 1,
-        "bonus_points": 5
+        "bonus_points": 5,
+        "new_badges": new_badges
     }
 
 
@@ -622,7 +625,6 @@ def get_streak_status(
     if not user_row:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # Check streak-based badges
     streak_badges = cursor.execute("""
         SELECT b.* FROM badges b
         JOIN user_badges ub ON b.id = ub.badge_id
@@ -631,7 +633,6 @@ def get_streak_status(
 
     earned_badge_ids = [b["id"] for b in streak_badges]
 
-    # Check for pending streak badges
     all_streak_badges = cursor.execute(
         "SELECT * FROM badges WHERE category = 'streak'"
     ).fetchall()
@@ -639,7 +640,6 @@ def get_streak_status(
     pending_badges = []
     for badge in all_streak_badges:
         if badge["id"] not in earned_badge_ids:
-            # Check if user has met the requirement
             req_streak = badge["required_streak"] or 0
             user_streak = user_row["streak_days"]
             if user_streak >= req_streak:
@@ -670,4 +670,265 @@ def get_streak_status(
             [b["required_streak"] for b in all_streak_badges if b["id"] not in earned_badge_ids]
             or [0]
         )
+    }
+
+
+# =========================================================================
+# Resources Routes (personalized skill resources via sarvam-105b)
+# =========================================================================
+
+@router.post("/resources/generate/", response_model=dict, summary="Generate skill resources")
+def generate_resources(
+    skill: str,
+    level: str,
+    category: str,
+    goals: str,
+    days: int = 7,
+    conn=Depends(get_db),
+    sarvam=Depends(get_sarvam_services)
+):
+    """Generate personalized resources for a skill category via Sarvam AI."""
+
+    prompt = f"""
+    Generate personalized learning resources for someone learning "{skill}" at "{level}" level.
+    Category: {category}
+    Goals: {goals}
+
+    Provide:
+    1. Daily tasks for {days} days (specific, actionable)
+    2. Curated resource recommendations (books, videos, websites)
+    3. YouTube search topics/queries
+    4. Time estimates per task
+
+    Format as JSON with keys: "daily_tasks", "resources", "youtube_topics", "total_estimated_hours".
+    """
+
+    response = sarvam.client.chat.completions(
+        model="sarvam-105b",
+        messages=[
+            {"role": "system", "content": "You are a Sarvam AI assistant that generates personalized learning resources."},
+            {"role": "user", "content": prompt}
+        ]
+    )
+
+    resource_text = response.choices[0].message.content
+    try:
+        parsed = json.loads(resource_text)
+    except json.JSONDecodeError:
+        parsed = {"raw_resources": resource_text, "skill": skill}
+
+    return {
+        "skill": skill,
+        "level": level,
+        "category": category,
+        "resources": parsed,
+        "message": f"Resources generated for {skill}"
+    }
+
+
+# =========================================================================
+# Challenge Routes (LeetCode/HackerRank recommendations)
+# =========================================================================
+
+@router.post("/challenges/recommend/", response_model=dict, summary="Get challenge recommendations")
+def recommend_challenges(
+    skill: str,
+    level: str,
+    count: int = 3,
+    solved_count: int = 0,
+    conn=Depends(get_db),
+    sarvam=Depends(get_sarvam_services)
+):
+    """Get personalized challenge recommendations via Sarvam AI."""
+
+    challenge_data = sarvam.recommend_challenges(skill=skill, level=level, count=count)
+
+    # Adjust difficulty based on solved count
+    if solved_count > 5:
+        level_for_display = "intermediate"
+    elif solved_count > 2:
+        level_for_display = "beginner-plus"
+    else:
+        level_for_display = "beginner"
+
+    return {
+        "challenges": challenge_data,
+        "adjusted_level": level_for_display,
+        "solved_count": solved_count,
+        "message": f"Challenge recommendations for {skill}"
+    }
+
+
+# =========================================================================
+# Timetable Routes
+# =========================================================================
+
+@router.get("/timetable/{user_id}", response_model=dict, summary="Get today's timetable")
+def get_timetable(user_id: int, conn=Depends(get_db)):
+    """Get today's timetable entries for a user."""
+    cursor = conn.cursor()
+
+    # Check if timetable table exists
+    table_exists = cursor.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='timetable_entries'"
+    ).fetchone()
+
+    if not table_exists:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS timetable_entries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                start_time TEXT NOT NULL,
+                end_time TEXT NOT NULL,
+                day_of_week TEXT NOT NULL,
+                task_type TEXT DEFAULT 'general',
+                completed BOOLEAN DEFAULT FALSE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        conn.commit()
+
+    from datetime import datetime
+    today_name = datetime.now().strftime("%A")
+
+    entries = cursor.execute(
+        "SELECT * FROM timetable_entries WHERE user_id = ? AND day_of_week = ? ORDER BY start_time",
+        (user_id, today_name)
+    ).fetchall()
+
+    return {
+        "user_id": user_id,
+        "day_of_week": today_name,
+        "entries": [
+            {
+                "id": e["id"],
+                "title": e["title"],
+                "description": e["description"],
+                "start_time": e["start_time"],
+                "end_time": e["end_time"],
+                "task_type": e["task_type"],
+                "completed": bool(e["completed"])
+            }
+            for e in entries
+        ]
+    }
+
+
+@router.post("/timetable/", response_model=dict, summary="Create timetable entry")
+def create_timetable_entry(
+    user_id: int,
+    title: str,
+    description: str,
+    start_time: str,
+    end_time: str,
+    day_of_week: str,
+    task_type: str = "general",
+    conn=Depends(get_db)
+):
+    """Create a timetable entry."""
+    cursor = conn.cursor()
+
+    # Ensure table exists
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS timetable_entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            day_of_week TEXT NOT NULL,
+            task_type TEXT DEFAULT 'general',
+            completed BOOLEAN DEFAULT FALSE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+    """)
+
+    cursor.execute(
+        "INSERT INTO timetable_entries (user_id, title, description, start_time, end_time, day_of_week, task_type) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, title, description, start_time, end_time, day_of_week, task_type)
+    )
+    entry_id = cursor.lastrowid
+    conn.commit()
+
+    return {
+        "id": entry_id,
+        "message": "Timetable entry created successfully"
+    }
+
+
+@router.put("/timetable/{entry_id}/complete/", response_model=dict, summary="Mark timetable entry complete")
+def complete_timetable_entry(
+    entry_id: int,
+    conn=Depends(get_db)
+):
+    """Mark a timetable entry as completed."""
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE timetable_entries SET completed = TRUE WHERE id = ?",
+        (entry_id,)
+    )
+    conn.commit()
+
+    return {"message": "Timetable entry marked as complete"}
+
+
+# =========================================================================
+# Voice Coach Route (STT -> Chat -> TTS)
+# =========================================================================
+
+@router.post("/voice-coach/", response_model=dict, summary="Ask voice coach")
+def voice_coach(
+    user_id: int,
+    audio_base64: str,
+    language_code: str = "en-IN",
+    skill: str = "general",
+    conn=Depends(get_db),
+    sarvam=Depends(get_sarvam_services)
+):
+    """Voice Coach: STT -> Chat -> TTS pipeline."""
+
+    # Step 1: Speech-to-Text
+    stt_result = sarvam.speech_to_text(audio_base64=audio_base64, language_code=language_code)
+
+    if not stt_result["success"]:
+        return {"success": False, "error": "STT failed", "detail": stt_result.get("error", "Unknown error")}
+
+    transcribed_text = stt_result.get("transcribed_text", "")
+    if not transcribed_text:
+        return {"success": False, "error": "No speech detected"}
+
+    # Step 2: Chat completion for answer
+    chat_response = sarvam.client.chat.completions(
+        model="sarvam-105b",
+        messages=[
+            {"role": "system", "content": f"You are a helpful Sarvam AI voice coach for learning {skill}. Answer concisely and encouragingly."},
+            {"role": "user", "content": transcribed_text}
+        ]
+    )
+
+    answer_text = chat_response.choices[0].message.content
+
+    # Step 3: Text-to-Speech
+    tts_result = sarvam.text_to_speech(text=answer_text, language_code=language_code)
+
+    # Save voice log
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO voice_logs (user_id, audio_url, transcript, task_id) VALUES (?, ?, ?, ?)",
+        (user_id, f"voice_coach_{user_id}.wav", transcribed_text, None)
+    )
+    conn.commit()
+
+    return {
+        "success": True,
+        "transcribed_text": transcribed_text,
+        "coach_answer": answer_text,
+        "tts_result": tts_result,
+        "language_code": language_code
     }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sarvam AI Skill-Learning Platform</title>
+    <title>Sarvam Learn - Adaptive Skill-Learning Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -326,6 +326,24 @@
             transition: width 0.3s ease;
         }
 
+        .timetable-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .timetable-cell {
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+        }
+
+        .timetable-cell.completed {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * {
                 transition: none !important;
@@ -457,22 +475,77 @@
 
         <!-- Dashboard View -->
         <section id="view-dashboard" class="view-section">
-            <h1 class="text-3xl font-bold mb-8">Dashboard</h1>
+            <div class="flex justify-between items-end mb-6">
+                <h1 class="text-3xl font-bold">Dashboard</h1>
+                <button class="btn-secondary px-3 py-1.5 text-sm" onclick="showOnboarding()">Profile</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Timetable -->
+                <div class="glass-panel p-6 rounded-2xl lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">Today's Timetable</h3>
+                        <button class="btn-secondary px-3 py-1.5 text-sm" onclick="addTimetableEntry()">+ Add Task</button>
+                    </div>
+                    <div id="timetableGrid" class="timetable-grid">
+                        <div class="text-[var(--muted)]">Loading timetable...</div>
+                    </div>
+                </div>
+
+                <!-- Voice Coach -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Ask Voice Coach</h3>
+                    <p class="text-[var(--muted)] text-sm mb-4">Record a question and get an AI-powered answer with audio.</p>
+                    <div class="flex gap-3 mb-4">
+                        <select id="voiceSkill" class="input-field w-32">
+                            <option value="general">General</option>
+                            <option value="language">Language</option>
+                            <option value="fitness">Fitness</option>
+                            <option value="cooking">Cooking</option>
+                            <option value="technical">Technical</option>
+                        </select>
+                        <button class="btn-primary flex-1" onclick="voiceCoach()">Ask</button>
+                    </div>
+                    <div id="voiceResult" class="mt-4 p-4 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border)] text-[var(--muted)] text-sm">
+                        <p class="text-[var(--muted)]">No voice interaction yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="dashStreak">0</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Daily Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="dashPoints">0</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Total Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-[var(--accent)]" id="dashLevel">1</div>
+                    <div class="text-[var(--muted)] text-sm mt-1">Level</div>
+                </div>
+            </div>
 
             <div id="dashboardContent" class="space-y-8">
-                <div class="text-[var(--muted)]">
-                    <p>Welcome! Set up your profile by clicking "Get Started" to begin your learning journey.</p>
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Welcome back!</h3>
+                    <p class="text-[var(--muted)]">Set up your profile by clicking "Get Started" to begin your personalized learning journey.</p>
                 </div>
             </div>
         </section>
 
         <!-- Roadmaps View -->
         <section id="view-roadmaps" class="view-section">
-            <h1 class="text-3xl font-bold mb-8">My Roadmaps</h1>
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold">My Roadmaps</h1>
+                <button class="btn-secondary px-3 py-1.5 text-sm" onclick="showOnboarding()">Create Roadmap</button>
+            </div>
 
             <div id="roadmapsContent" class="space-y-6">
-                <div class="text-[var(--muted)]">
-                    <p>No roadmaps yet. Click "Get Started" to generate your first AI-powered learning roadmap!</p>
+                <div class="glass-panel p-6 rounded-2xl">
+                    <p class="text-[var(--muted)]">No roadmaps yet. Click "Get Started" to generate your first AI-powered learning roadmap!</p>
                 </div>
             </div>
         </section>
@@ -523,7 +596,7 @@
                         <p class="text-[var(--muted)] text-sm mb-4">Redeem your points for a 5% discount on courses</p>
                         <div class="flex items-center justify-between">
                             <span class="text-[var(--accent)] font-bold">50 pts</span>
-                            <button class="btn-secondary py-1.5 px-4 text-sm" onclick="redeemVoucher('5% Discount', 50)">Redeem</button>
+                            <button class="btn-secondary py-1.5 px-4 text-sm" onclick="redeemVoucher('5% Discount Voucher', 50)">Redeem</button>
                         </div>
                     </div>
                     <div class="voucher-item">
@@ -619,12 +692,36 @@
         <section id="view-fitness" class="view-section">
             <h1 class="text-3xl font-bold mb-8">Fitness &amp; Gym</h1>
 
+            <!-- Inputs -->
+            <div class="glass-panel p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Your Fitness Profile</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Fitness Goal</label>
+                        <input type="text" id="fitnessGoal" class="input-field" placeholder="e.g., Build muscle, lose weight">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Current Level</label>
+                        <select id="fitnessLevel" class="input-field">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Daily Time (min)</label>
+                        <input type="number" id="fitnessTime" class="input-field" value="30" min="5">
+                    </div>
+                </div>
+                <button class="btn-primary w-full mt-4" onclick="generateFitnessPlan()">Generate Workout Plan</button>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- Workout Plan -->
                 <div class="glass-panel p-6 rounded-2xl">
                     <h3 class="text-xl font-semibold mb-4">Your Daily Workout Plan</h3>
                     <div id="workoutPlan" class="text-[var(--muted)]">
-                        <p>Generate your roadmap to see your personalized workout plan!</p>
+                        <p>Enter your profile and click "Generate Workout Plan" to get a personalized routine!</p>
                     </div>
                 </div>
 
@@ -673,6 +770,26 @@
         <!-- Cooking View -->
         <section id="view-cooking" class="view-section">
             <h1 class="text-3xl font-bold mb-8">Cooking &amp; Culinary</h1>
+
+            <!-- Inputs -->
+            <div class="glass-panel p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Your Cooking Profile</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Ingredients You Have</label>
+                        <input type="text" id="cookIngredients" class="input-field" placeholder="e.g., rice, chicken, vegetables">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Time Available</label>
+                        <select id="cookTime" class="input-field">
+                            <option value="15-min">15-30 minutes (Quick)</option>
+                            <option value="1-hour">30-60 minutes</option>
+                            <option value="weekend">Weekend project (1+ hours)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary w-full mt-4" onclick="generateCookingSuggestions()">Get Recipe Suggestions</button>
+            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- Quick & Simple -->
@@ -758,19 +875,12 @@
                 <!-- Practice Problems -->
                 <div class="glass-panel p-6 rounded-2xl">
                     <h3 class="text-xl font-semibold mb-4">Daily Practice Problems</h3>
-                    <div id="technicalProblems" class="space-y-3">
-                        <div class="lesson-card">
-                            <h4 class="font-semibold">Two Sum (LeetCode #1)</h4>
-                            <p class="text-[var(--muted)] text-sm">Easy - Array &amp; Hash Table</p>
-                            <a href="https://leetcode.com/problems/two-sum/" target="_blank" class="text-[var(--accent)] text-sm hover:underline">Solve on LeetCode →</a>
-                        </div>
-                        <div class="lesson-card">
-                            <h4 class="font-semibold">Reverse Linked List (LeetCode #206)</h4>
-                            <p class="text-[var(--muted)] text-sm">Easy - Linked List</p>
-                            <a href="https://leetcode.com/problems/reverse-linked-list/" target="_blank" class="text-[var(--accent)] text-sm hover:underline">Solve on LeetCode →</a>
-                        </div>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="techTopic" class="input-field" placeholder="Topic (e.g., Arrays)">
+                        <input type="number" id="solvedCount" class="input-field w-24" value="0" min="0" placeholder="Solved">
                     </div>
-                    <button class="btn-secondary w-full mt-4" onclick="getChallengeRecommendations()">Get AI Recommendations</button>
+                    <button class="btn-primary w-full mb-4" onclick="getChallengeRecommendations()">Get AI Recommendations</button>
+                    <div id="technicalProblems" class="space-y-3"></div>
                 </div>
             </div>
         </section>
@@ -880,6 +990,8 @@
             document.getElementById('homeStreak').textContent = userStreak;
             document.getElementById('homePoints').textContent = userPoints;
             document.getElementById('rewardsStreak').textContent = userStreak;
+            document.getElementById('dashStreak').textContent = userStreak;
+            document.getElementById('dashPoints').textContent = userPoints;
 
             const streakProgress = Math.min((userStreak / 7) * 100, 100);
             const progressEl = document.getElementById('streakProgress');
@@ -894,6 +1006,8 @@
                     userStreak = data.streak_days || 0;
                     userPoints = data.total_points || 0;
                     updateNavStats();
+                } else if (response.status === 404) {
+                    // User doesn't exist yet, that's fine
                 }
             } catch (e) {
                 console.log('Could not load user profile:', e);
@@ -912,12 +1026,16 @@
             if (tabBtn) tabBtn.classList.add('active');
 
             currentView = view;
+
+            // Load view-specific data
+            if (view === 'roadmaps') loadRoadmaps();
+            if (view === 'dashboard') loadTimetable();
+            if (view === 'rewards') loadRewards();
         }
 
         function selectCategory(category) {
             currentCategory = category;
 
-            // Switch to the appropriate view
             const viewMap = {
                 'language': 'language',
                 'fitness': 'fitness',
@@ -929,10 +1047,8 @@
                 switchView(viewMap[category]);
             }
 
-            // Show onboarding
             showOnboarding();
 
-            // Pre-select category in modal
             setTimeout(() => {
                 const catSelect = document.getElementById('categorySelect');
                 if (catSelect) catSelect.value = category;
@@ -964,7 +1080,6 @@
             modal.classList.remove('flex');
         }
 
-        // Close modal when clicking overlay
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('modal-overlay')) {
                 e.target.classList.add('hidden');
@@ -1025,7 +1140,6 @@
                     showToast('Roadmap generated successfully!', 'success');
                     hideOnboarding();
 
-                    // Display roadmap
                     displayRoadmap(roadmapData, skill, level);
                 } else {
                     showToast('Failed to generate roadmap', 'error');
@@ -1039,6 +1153,40 @@
             }
         });
 
+        async function loadRoadmaps() {
+            try {
+                const response = await fetch(`/api/roadmaps/user/${userId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const content = document.getElementById('roadmapsContent');
+
+                    if (!data.roadmaps || data.roadmaps.length === 0) {
+                        content.innerHTML = `
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <p class="text-[var(--muted)]">No roadmaps yet. Click "Get Started" to generate your first AI-powered learning roadmap!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    content.innerHTML = data.roadmaps.map(rm => `
+                        <div class="roadmap-card">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold">${rm.title || rm.skill}</h4>
+                                <span class="text-[var(--accent)] text-sm">${rm.level}</span>
+                            </div>
+                            <p class="text-[var(--muted)] text-sm mb-3">${rm.description || ''}</p>
+                            <div class="flex gap-2">
+                                <button class="btn-secondary px-3 py-1 text-sm" onclick="translateRoadmap(${rm.id})">Translate</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Error loading roadmaps:', e);
+            }
+        }
+
         function displayRoadmap(data, skill, level) {
             const roadmap = data.roadmap;
             const content = document.getElementById('roadmapsContent');
@@ -1046,7 +1194,7 @@
             let html = `
                 <div class="roadmap-card">
                     <h3 class="text-xl font-semibold mb-2">${roadmap.title || skill + ' Roadmap'}</h3>
-                    <p class="text-[var(--muted)] mb-4">${roadmap.description || goals}</p>
+                    <p class="text-[var(--muted)] mb-4">${roadmap.description || ''}</p>
                     <div class="flex gap-4 text-sm">
                         <span class="text-[var(--accent)]">Level: ${level}</span>
                         <span class="text-[var(--accent)]">Duration: 7 days</span>
@@ -1060,10 +1208,10 @@
                     html += `
                         <div class="roadmap-card">
                             <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-semibold">Day ${day.day || day.day_number}: ${day.objective || day.title || 'Practice'}</h4>
+                                <h4 class="font-semibold">Day ${day.day || '?'}: ${day.objective || 'Practice'}</h4>
                                 <span class="text-[var(--accent)] text-sm">${day.estimated_time || '30 min'}</span>
                             </div>
-                            <p class="text-[var(--muted)] text-sm">${day.milestone || day.description || ''}</p>
+                            <p class="text-[var(--muted)] text-sm">${day.milestone || ''}</p>
                         </div>
                     `;
                 });
@@ -1099,8 +1247,6 @@
 
                 if (response.ok) {
                     showToast(`Pronunciation generated for "${word}" in ${language}`, 'success');
-                    // Note: In a real implementation, we'd play the actual audio
-                    // For now, we'll use browser TTS as fallback
                     if ('speechSynthesis' in window) {
                         const utterance = new SpeechSynthesisUtterance(word);
                         utterance.lang = language === 'Hindi' ? 'hi-IN' :
@@ -1131,10 +1277,8 @@
 
             showToast('Recording started... (simulated)', 'success');
 
-            // Simulated STT result - in a real app, we'd record audio and send it
             setTimeout(async () => {
                 try {
-                    // Simulate base64 audio (empty for demo)
                     const audioBase64 = "UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
                     const response = await fetch('/api/stt/checkin/', {
@@ -1198,6 +1342,37 @@
                         <p class="text-[var(--muted)] text-sm mt-2">Language: ${data.language_name}</p>
                     `;
                     showToast('Translation complete!', 'success');
+                } else {
+                    showToast(data.detail || 'Translation failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        async function translateRoadmap(roadmapId) {
+            const targetLang = prompt('Enter target language code (hi, te, ta, kn, ml, mr, bn):');
+            if (!targetLang) return;
+
+            try {
+                const response = await fetch('/api/translate/roadmap/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        roadmap_id: roadmapId,
+                        target_language: targetLang
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Roadmap translated!', 'success');
+                    const resultDiv = document.getElementById('translateResult');
+                    resultDiv.innerHTML = `
+                        <p class="font-medium text-[var(--fg)]">${JSON.stringify(data.translated_roadmap, null, 2)}</p>
+                    `;
                 } else {
                     showToast(data.detail || 'Translation failed', 'error');
                 }
@@ -1324,7 +1499,77 @@
             }
         }
 
-        // ==================== FITNESS CARD CANVAS ====================
+        // ==================== FITNESS ====================
+        async function generateFitnessPlan() {
+            const goal = document.getElementById('fitnessGoal').value;
+            const level = document.getElementById('fitnessLevel').value;
+            const time = document.getElementById('fitnessTime').value;
+
+            if (!goal) {
+                showToast('Please enter your fitness goal', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/resources/generate/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        skill: goal,
+                        level: level,
+                        category: 'fitness',
+                        goals: `Fitness goal: ${goal}, Level: ${level}, Daily time: ${time} minutes`,
+                        days: 7
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const resources = data.resources;
+                    const planDiv = document.getElementById('workoutPlan');
+                    const resDiv = document.getElementById('fitnessResources');
+
+                    let planHtml = '<h4 class="font-semibold mb-3">Your 7-Day Workout Plan</h4>';
+                    if (resources.daily_tasks) {
+                        if (Array.isArray(resources.daily_tasks)) {
+                            resources.daily_tasks.forEach((task, idx) => {
+                                planHtml += `<div class="lesson-card mb-3"><p class="font-medium">${idx + 1}. ${task}</p></div>`;
+                            });
+                        } else {
+                            planHtml += `<p class="text-[var(--muted)]">${resources.daily_tasks}</p>`;
+                        }
+                    } else {
+                        planHtml += `<p class="text-[var(--muted)]">${JSON.stringify(resources, null, 2)}</p>`;
+                    }
+                    planDiv.innerHTML = planHtml;
+
+                    let resHtml = '<h4 class="font-semibold mb-3">Curated Resources</h4>';
+                    if (resources.resources) {
+                        resHtml += `<p class="text-[var(--muted)]">${resources.resources}</p>`;
+                    }
+                    if (resources.youtube_topics) {
+                        resHtml += '<h5 class="font-medium mt-3 mb-2">YouTube Search Topics:</h5>';
+                        if (Array.isArray(resources.youtube_topics)) {
+                            resources.youtube_topics.forEach(topic => {
+                                resHtml += `<p class="text-[var(--muted)] text-sm">• ${topic}</p>`;
+                            });
+                        } else {
+                            resHtml += `<p class="text-[var(--muted)] text-sm">${resources.youtube_topics}</p>`;
+                        }
+                    }
+                    resDiv.innerHTML = resHtml;
+
+                    showToast('Workout plan generated!', 'success');
+                } else {
+                    showToast(data.detail || 'Failed to generate plan', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
         function generateFitnessCard() {
             const canvas = document.getElementById('fitnessCanvas');
             const ctx = canvas.getContext('2d');
@@ -1334,34 +1579,28 @@
             const streak = document.getElementById('fitnessCardStreak').value || '0';
             const photoInput = document.getElementById('fitnessCardPhoto');
 
-            // Clear canvas
             ctx.fillStyle = '#1a2332';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Gradient background
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
             gradient.addColorStop(0, '#059669');
             gradient.addColorStop(1, '#0a0e17');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Title
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 28px Inter';
             ctx.textAlign = 'center';
             ctx.fillText('Fitness Milestone', canvas.width / 2, 60);
 
-            // Name
             ctx.font = 'bold 22px Inter';
             ctx.fillStyle = '#10b981';
             ctx.fillText(name, canvas.width / 2, 110);
 
-            // Milestone
             ctx.font = 'bold 20px Inter';
             ctx.fillStyle = '#ffffff';
             ctx.fillText(milestone, canvas.width / 2, 160);
 
-            // Streak badge
             ctx.fillStyle = '#10b981';
             ctx.beginPath();
             ctx.roundRect(canvas.width / 2 - 60, 180, 120, 40, 20);
@@ -1370,7 +1609,6 @@
             ctx.font = 'bold 16px Inter';
             ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 205);
 
-            // Draw photo if uploaded
             if (photoInput.files && photoInput.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -1380,8 +1618,6 @@
                         ctx.strokeStyle = '#10b981';
                         ctx.lineWidth = 3;
                         ctx.strokeRect(50, 240, 300, 200);
-
-                        // Footer
                         ctx.fillStyle = '#ffffff';
                         ctx.font = '12px Inter';
                         ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 470);
@@ -1390,14 +1626,11 @@
                 };
                 reader.readAsDataURL(photoInput.files[0]);
             } else {
-                // Placeholder for photo
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(50, 240, 300, 200);
                 ctx.fillStyle = '#64748b';
                 ctx.font = '14px Inter';
                 ctx.fillText('Upload a photo', canvas.width / 2, 340);
-
-                // Footer
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '12px Inter';
                 ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 470);
@@ -1415,7 +1648,60 @@
             showToast('Card downloaded!', 'success');
         }
 
-        // ==================== FOOD POSTER CANVAS ====================
+        // ==================== COOKING ====================
+        async function generateCookingSuggestions() {
+            const ingredients = document.getElementById('cookIngredients').value;
+            const time = document.getElementById('cookTime').value;
+
+            try {
+                const response = await fetch('/api/resources/generate/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        skill: 'cooking',
+                        level: 'beginner',
+                        category: 'cooking',
+                        goals: `Ingredients: ${ingredients}, Time: ${time}`,
+                        days: 7
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const resources = data.resources;
+                    const quickDiv = document.getElementById('quickRecipes');
+                    const complexDiv = document.getElementById('complexRecipes');
+
+                    if (resources.daily_tasks) {
+                        const tasks = Array.isArray(resources.daily_tasks) ? resources.daily_tasks : [resources.daily_tasks];
+                        const mid = Math.ceil(tasks.length / 2);
+
+                        quickDiv.innerHTML = tasks.slice(0, mid).map((t, i) => `
+                            <div class="recipe-card">
+                                <h4 class="font-semibold">${i + 1}. Quick Dish</h4>
+                                <p class="text-[var(--muted)] text-sm">${t}</p>
+                            </div>
+                        `).join('');
+
+                        complexDiv.innerHTML = tasks.slice(mid).map((t, i) => `
+                            <div class="recipe-card">
+                                <h4 class="font-semibold">${mid + i + 1}. Weekend Recipe</h4>
+                                <p class="text-[var(--muted)] text-sm">${t}</p>
+                            </div>
+                        `).join('');
+                    }
+
+                    showToast('Recipe suggestions generated!', 'success');
+                } else {
+                    showToast(data.detail || 'Failed to generate suggestions', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
         async function generatePoster() {
             const canvas = document.getElementById('posterCanvas');
             const ctx = canvas.getContext('2d');
@@ -1424,7 +1710,6 @@
             const streak = document.getElementById('posterStreak').value || '0';
             const photoInput = document.getElementById('posterPhoto');
 
-            // Generate AI caption
             let caption = 'Cooking up something amazing!';
             try {
                 const response = await fetch('/api/posters/', {
@@ -1453,29 +1738,24 @@
                 console.log('Could not generate AI caption:', e);
             }
 
-            // Clear canvas
             ctx.fillStyle = '#1a2332';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Gradient background
             const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
             gradient.addColorStop(0, '#f59e0b');
             gradient.addColorStop(1, '#d97706');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, 100);
 
-            // Title
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 24px Inter';
             ctx.textAlign = 'center';
             ctx.fillText('Food Milestone', canvas.width / 2, 40);
 
-            // Dish name
             ctx.font = 'bold 20px Inter';
             ctx.fillStyle = '#ffffff';
             ctx.fillText(dishName, canvas.width / 2, 75);
 
-            // Draw photo if uploaded
             if (photoInput.files && photoInput.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -1486,11 +1766,9 @@
                         ctx.lineWidth = 3;
                         ctx.strokeRect(25, 110, 350, 250);
 
-                        // Caption area
                         ctx.fillStyle = '#1a2332';
                         ctx.fillRect(0, 370, canvas.width, 130);
 
-                        // Caption text
                         ctx.fillStyle = '#ffffff';
                         ctx.font = '14px Inter';
                         ctx.textAlign = 'center';
@@ -1510,7 +1788,6 @@
                         }
                         ctx.fillText(line, canvas.width / 2, y);
 
-                        // Streak badge
                         ctx.fillStyle = '#f59e0b';
                         ctx.beginPath();
                         ctx.roundRect(canvas.width / 2 - 50, 440, 100, 30, 15);
@@ -1519,7 +1796,6 @@
                         ctx.font = 'bold 12px Inter';
                         ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 460);
 
-                        // Footer
                         ctx.fillStyle = '#64748b';
                         ctx.font = '10px Inter';
                         ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 490);
@@ -1528,7 +1804,6 @@
                 };
                 reader.readAsDataURL(photoInput.files[0]);
             } else {
-                // Placeholder
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(25, 110, 350, 250);
                 ctx.fillStyle = '#64748b';
@@ -1536,7 +1811,6 @@
                 ctx.textAlign = 'center';
                 ctx.fillText('Upload a dish photo', canvas.width / 2, 235);
 
-                // Caption area
                 ctx.fillStyle = '#1a2332';
                 ctx.fillRect(0, 370, canvas.width, 130);
 
@@ -1559,7 +1833,6 @@
                 }
                 ctx.fillText(line, canvas.width / 2, y);
 
-                // Streak badge
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
                 ctx.roundRect(canvas.width / 2 - 50, 440, 100, 30, 15);
@@ -1568,7 +1841,6 @@
                 ctx.font = 'bold 12px Inter';
                 ctx.fillText(`${streak} Day Streak`, canvas.width / 2, 460);
 
-                // Footer
                 ctx.fillStyle = '#64748b';
                 ctx.font = '10px Inter';
                 ctx.fillText('Powered by Sarvam AI', canvas.width / 2, 490);
@@ -1584,6 +1856,59 @@
             link.href = canvas.toDataURL('image/png');
             link.click();
             showToast('Poster downloaded!', 'success');
+        }
+
+        // ==================== TECHNICAL ====================
+        async function getChallengeRecommendations() {
+            const topic = document.getElementById('techTopic').value || 'Data Structures';
+            const solvedCount = parseInt(document.getElementById('solvedCount').value || '0');
+
+            try {
+                const response = await fetch('/api/challenges/recommend/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        skill: topic,
+                        level: solvedCount > 5 ? 'intermediate' : solvedCount > 2 ? 'beginner-plus' : 'beginner',
+                        count: Math.min(3 + solvedCount, 10),
+                        solved_count: solvedCount
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const container = document.getElementById('technicalProblems');
+                    const challenges = data.challenges;
+
+                    let html = `<h4 class="font-semibold mb-3">Recommended Problems (Level: ${data.adjusted_level})</h4>`;
+
+                    if (challenges.recommendations && Array.isArray(challenges.recommendations)) {
+                        challenges.recommendations.forEach((c, i) => {
+                            html += `
+                                <div class="lesson-card mb-3">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h5 class="font-medium">${i + 1}. ${c.title || 'Challenge ' + (i+1)}</h5>
+                                        <span class="text-[var(--accent)] text-sm">${c.difficulty || 'Medium'}</span>
+                                    </div>
+                                    <p class="text-[var(--muted)] text-sm mb-2">${c.description || 'Practice problem for your level'}</p>
+                                    <a href="#" class="text-[var(--accent)] text-sm hover:underline">View Problem →</a>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        html += `<p class="text-[var(--muted)]">${JSON.stringify(challenges, null, 2)}</p>`;
+                    }
+
+                    container.innerHTML = html;
+                    showToast('Challenge recommendations generated!', 'success');
+                } else {
+                    showToast(data.detail || 'Failed to get recommendations', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
         }
 
         // ==================== GAMIFICATION ====================
@@ -1604,7 +1929,11 @@
                     localStorage.setItem('sarvamPoints', String(userPoints));
                     updateNavStats();
 
-                    showToast(`Check-in complete! +5 points. Streak: ${userStreak} days`, 'success');
+                    let msg = `Check-in complete! +5 points. Streak: ${userStreak} days`;
+                    if (data.new_badges && data.new_badges.length > 0) {
+                        msg += `\nNew badges: ${data.new_badges.join(', ')}`;
+                    }
+                    showToast(msg, 'success');
                 } else {
                     showToast(data.detail || 'Check-in failed', 'error');
                 }
@@ -1642,29 +1971,155 @@
             }
         }
 
-        async function getChallengeRecommendations() {
+        async function loadRewards() {
             try {
-                const response = await fetch('/api/roadmaps/', {
+                const response = await fetch(`/api/streak/status/${userId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    userStreak = data.current_streak || 0;
+                    userPoints = data.total_points || 0;
+                    localStorage.setItem('sarvamStreak', String(userStreak));
+                    localStorage.setItem('sarvamPoints', String(userPoints));
+                    updateNavStats();
+
+                    const pending = document.getElementById('earnedBadges');
+                    if (data.pending_streak_badges && data.pending_streak_badges.length > 0) {
+                        pending.innerHTML = data.pending_streak_badges.map(b => `
+                            <div class="badge-item">
+                                <h4 class="font-semibold mb-2">${b.name}</h4>
+                                <p class="text-[var(--muted)] text-xs mb-3">${b.description}</p>
+                                <span class="text-[var(--accent)] text-xs">${b.met ? 'Ready to claim!' : `Need ${b.remaining} more days`}</span>
+                            </div>
+                        `).join('');
+                    } else {
+                        pending.innerHTML = '<p class="text-[var(--muted)] text-sm col-span-2">No pending badges.</p>';
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading rewards:', e);
+            }
+        }
+
+        // ==================== TIMETABLE ====================
+        async function loadTimetable() {
+            try {
+                const response = await fetch(`/api/timetable/${userId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const grid = document.getElementById('timetableGrid');
+
+                    if (!data.entries || data.entries.length === 0) {
+                        grid.innerHTML = '<p class="text-[var(--muted)]">No timetable entries yet. Add tasks to plan your day!</p>';
+                        return;
+                    }
+
+                    grid.innerHTML = data.entries.map(entry => `
+                        <div class="timetable-cell ${entry.completed ? 'completed' : ''}" onclick="toggleTimetable(${entry.id}, ${!entry.completed})">
+                            <div class="font-medium">${entry.title}</div>
+                            <div class="text-xs text-[var(--muted)]">${entry.start_time} - ${entry.end_time}</div>
+                            <div class="text-xs text-[var(--muted)]">${entry.task_type}</div>
+                            <div class="text-[var(--accent)] text-xs mt-1">${entry.completed ? '✓ Completed' : 'Click to complete'}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Error loading timetable:', e);
+            }
+        }
+
+        async function addTimetableEntry() {
+            const title = prompt('Task title:');
+            if (!title) return;
+
+            const desc = prompt('Description (optional):') || '';
+            const start = prompt('Start time (HH:MM):') || '09:00';
+            const end = prompt('End time (HH:MM):') || '10:00';
+            const day = prompt('Day of week (e.g., Monday):') || 'Monday';
+            const type = prompt('Task type (general, study, practice, review):') || 'general';
+
+            try {
+                const response = await fetch('/api/timetable/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         user_id: userId,
-                        skill: 'Coding',
-                        level: 'beginner',
-                        goals: 'Learn data structures and algorithms',
-                        days: 7
+                        title: title,
+                        description: desc,
+                        start_time: start,
+                        end_time: end,
+                        day_of_week: day,
+                        task_type: type
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Timetable entry added!', 'success');
+                    loadTimetable();
+                } else {
+                    showToast('Failed to add entry', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        async function toggleTimetable(entryId, completed) {
+            try {
+                const response = await fetch(`/api/timetable/${entryId}/complete/`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    loadTimetable();
+                } else {
+                    showToast('Failed to update entry', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to connect to server', 'error');
+            }
+        }
+
+        // ==================== VOICE COACH ====================
+        async function voiceCoach() {
+            const skill = document.getElementById('voiceSkill').value;
+            const resultDiv = document.getElementById('voiceResult');
+
+            showToast('Voice Coach starting...', 'success');
+
+            // Simulated audio base64 for demo
+            const audioBase64 = "UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+            try {
+                const response = await fetch('/api/voice-coach/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        audio_base64: audioBase64,
+                        language_code: 'en-IN',
+                        skill: skill
                     })
                 });
 
                 const data = await response.json();
 
-                if (response.ok) {
-                    showToast('Challenge recommendations generated!', 'success');
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <p class="text-[var(--fg)] font-medium mb-2">You asked: "${data.transcribed_text}"</p>
+                        <p class="text-[var(--muted)] text-sm mb-2">Coach says:</p>
+                        <p class="text-[var(--fg)]">${data.coach_answer}</p>
+                    `;
+                    showToast('Voice Coach responded!', 'success');
                 } else {
-                    showToast(data.detail || 'Failed to get recommendations', 'error');
+                    resultDiv.innerHTML = `<p class="text-[var(--error)]">${data.error || 'Voice Coach failed'}</p>`;
+                    showToast(data.error || 'Voice Coach failed', 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
+                resultDiv.innerHTML = `<p class="text-[var(--error)]">Failed to connect to server</p>`;
                 showToast('Failed to connect to server', 'error');
             }
         }
@@ -1680,7 +2135,7 @@
             }, 3000);
         }
 
-        // ==================== CLOSE HANDLERS ====================
+        // ==================== KEYBOARD ====================
         function handleKeydown(e) {
             if (e.key === 'Escape') {
                 hideOnboarding();
