@@ -39,8 +39,8 @@ def get_sarvam_services() -> SarvamServices:
 
 @router.post("/users/", response_model=dict, summary="Create a new user")
 def create_user(
-    username: str,
-    email: str,
+    username: str = Body(...),
+    email: str = Body(...),
     skill_area: str = "general",
     conn=Depends(get_db)
 ):
@@ -125,9 +125,9 @@ def get_user(user_id: int, conn=Depends(get_db)):
 @router.post("/roadmaps/", response_model=dict, summary="Generate a custom roadmap")
 def create_roadmap(
     user_id: int,
-    skill: str,
-    level: str,
-    goals: str,
+    skill: str = Body(...),
+    level: str = Body(...),
+    goals: str = Body(...),
     days: int = 7,
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
