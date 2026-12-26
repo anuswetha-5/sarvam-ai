@@ -6,7 +6,7 @@ roadmaps, tasks, badges, vouchers, and social posters.
 """
 
 import json
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Body
 from typing import List, Optional, Dict, Any
 
 from app.database import get_db_connection, init_db
@@ -334,7 +334,7 @@ def get_poster(poster_id: int, conn=Depends(get_db)):
 
 @router.post("/tts/pronounce/", response_model=dict, summary="Text to speech pronunciation")
 def tts_pronounce(
-    text: str,
+    text: str = Body(...),
     language: str = "Hindi",
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
@@ -401,8 +401,8 @@ def voice_checkin(
 
 @router.post("/translate/", response_model=dict, summary="Translate text/roadmap")
 def translate_content(
-    content: str,
-    target_language: str,
+    content: str = Body(...),
+    target_language: str = Body(...),
     source_language: str = "en",
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
@@ -423,7 +423,7 @@ def translate_content(
 @router.post("/translate/roadmap/", response_model=dict, summary="Translate a roadmap")
 def translate_roadmap_endpoint(
     roadmap_id: int,
-    target_language: str,
+    target_language: str = Body(...),
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
 ):
@@ -732,8 +732,8 @@ def generate_resources(
 
 @router.post("/challenges/recommend/", response_model=dict, summary="Get challenge recommendations")
 def recommend_challenges(
-    skill: str,
-    level: str,
+    skill: str = Body(...),
+    level: str = Body(...),
     count: int = 3,
     solved_count: int = 0,
     conn=Depends(get_db),

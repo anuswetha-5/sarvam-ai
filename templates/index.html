@@ -1258,7 +1258,7 @@
                         speechSynthesis.speak(utterance);
                     }
                 } else {
-                    showToast(data.detail || 'Failed to generate pronunciation', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Failed to generate pronunciation'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1304,7 +1304,7 @@
                             </p>
                         `;
                     } else {
-                        showToast(data.detail || 'STT check-in failed', 'error');
+                        showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'STT check-in failed'), 'error');
                     }
                 } catch (error) {
                     console.error('Error:', error);
@@ -1343,7 +1343,7 @@
                     `;
                     showToast('Translation complete!', 'success');
                 } else {
-                    showToast(data.detail || 'Translation failed', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Translation failed'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1374,7 +1374,7 @@
                         <p class="font-medium text-[var(--fg)]">${JSON.stringify(data.translated_roadmap, null, 2)}</p>
                     `;
                 } else {
-                    showToast(data.detail || 'Translation failed', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Translation failed'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1406,7 +1406,7 @@
                     displayQuiz(data.test_data);
                     showToast('Quiz generated!', 'success');
                 } else {
-                    showToast(data.detail || 'Failed to generate quiz', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Failed to generate quiz'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1491,7 +1491,7 @@
                     container.innerHTML = html + container.innerHTML;
                     showToast('Quiz analyzed!', 'success');
                 } else {
-                    showToast(data.detail || 'Analysis failed', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Analysis failed'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1562,7 +1562,7 @@
 
                     showToast('Workout plan generated!', 'success');
                 } else {
-                    showToast(data.detail || 'Failed to generate plan', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Failed to generate plan'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1694,7 +1694,7 @@
 
                     showToast('Recipe suggestions generated!', 'success');
                 } else {
-                    showToast(data.detail || 'Failed to generate suggestions', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Failed to generate suggestions'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1903,7 +1903,7 @@
                     container.innerHTML = html;
                     showToast('Challenge recommendations generated!', 'success');
                 } else {
-                    showToast(data.detail || 'Failed to get recommendations', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Failed to get recommendations'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1935,7 +1935,7 @@
                     }
                     showToast(msg, 'success');
                 } else {
-                    showToast(data.detail || 'Check-in failed', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Check-in failed'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -1963,7 +1963,7 @@
                     updateNavStats();
                     showToast(data.message, 'success');
                 } else {
-                    showToast(data.detail || 'Redemption failed', 'error');
+                    showToast((data.detail && Array.isArray(data.detail) ? data.detail.map(e => `${e.loc?.slice(-1)[0]}: ${e.msg}`).join(', ') : data.detail || 'Redemption failed'), 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
