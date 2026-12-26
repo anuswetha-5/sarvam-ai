@@ -31,6 +31,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 from app.routes import router
 
+app.include_router(router)
+
 
 @app.on_event("startup")
 async def startup_event():
