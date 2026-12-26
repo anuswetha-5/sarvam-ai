@@ -334,7 +334,7 @@ def get_poster(poster_id: int, conn=Depends(get_db)):
 
 @router.post("/tts/pronounce/", response_model=dict, summary="Text to speech pronunciation")
 def tts_pronounce(
-    text: str,
+    text: str = Body(...),
     language: str = "Hindi",
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
