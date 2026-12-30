@@ -124,7 +124,7 @@ def get_user(user_id: int, conn=Depends(get_db)):
 
 @router.post("/roadmaps/", response_model=dict, summary="Generate a custom roadmap")
 def create_roadmap(
-    user_id: int,
+    user_id: int = Body(...),
     skill: str = Body(...),
     level: str = Body(...),
     goals: str = Body(...),
@@ -138,7 +138,7 @@ def create_roadmap(
 
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO roadmaps (user_id, skill, level_param, title, description, is_active) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO roadmaps (user_id, skill, level, title, description, is_active) VALUES (?, ?, ?, ?, ?, ?)",
         (user_id, skill, level, f"{skill} - {days}-Day Roadmap", goals, True)
     )
     roadmap_id = cursor.lastrowid
@@ -335,7 +335,7 @@ def get_poster(poster_id: int, conn=Depends(get_db)):
 @router.post("/tts/pronounce/", response_model=dict, summary="Text to speech pronunciation")
 def tts_pronounce(
     text: str = Body(...),
-    language: str = "Hindi",
+    language: str = Body(default="Hindi"),
     conn=Depends(get_db),
     sarvam=Depends(get_sarvam_services)
 ):
@@ -499,9 +499,9 @@ def earn_badge(
 
 @router.post("/vouchers/redeem/", response_model=dict, summary="Redeem a voucher")
 def redeem_voucher(
-    user_id: int,
-    voucher_title: str,
-    cost_points: int,
+    user_id: int = Body(...),
+    voucher_title: str = Body(...),
+    cost_points: int = Body(...),
     conn=Depends(get_db)
 ):
     """Redeem a voucher using earned points."""
@@ -547,10 +547,11 @@ def redeem_voucher(
 
 @router.post("/streak/checkin/", response_model=dict, summary="Daily check-in")
 def daily_checkin(
-    user_id: int,
+    request: Dict[str, Any] = Body(...),
     conn=Depends(get_db)
 ):
     """Record a daily streak check-in."""
+    user_id = request.get("user_id", 1)
     cursor = conn.cursor()
 
     user_row = cursor.execute(
@@ -565,7 +566,12 @@ def daily_checkin(
     last_active = user_row["last_active"]
 
     if last_active:
-        last_date = last_active.date() if hasattr(last_active, 'date') else last_active
+        if isinstance(last_active, str):
+            last_date = datetime.fromisoformat(last_active).date()
+        elif hasattr(last_active, 'date'):
+            last_date = last_active.date()
+        else:
+            last_date = last_active
         days_diff = (today - last_date).days
     else:
         days_diff = 999
@@ -712,6 +718,8 @@ def generate_resources(
     )
 
     resource_text = response.choices[0].message.content
+    if not resource_text:
+        resource_text = '{"raw_resources": "Failed to generate resources", "skill": "' + skill + '"}'
     try:
         parsed = json.loads(resource_text)
     except json.JSONDecodeError:

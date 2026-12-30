@@ -68,6 +68,8 @@ class SarvamServices:
         )
 
         roadmap_text = response.choices[0].message.content
+        if not roadmap_text:
+            roadmap_text = '{"raw_roadmap": "Failed to generate roadmap", "skill": "' + skill + '", "level": "' + level + '"}'
         # Try to parse as JSON, fallback to text
         try:
             return json.loads(roadmap_text)

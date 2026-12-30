@@ -50,10 +50,12 @@ def init_db(db_path: str = "sarvam_platform.db") -> None:
     """)
 
     # Custom roadmaps
+    cursor.execute("DROP TABLE IF EXISTS roadmaps")
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS roadmaps (
+        CREATE TABLE roadmaps (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
+            skill TEXT,
             skill_id INTEGER,
             title TEXT NOT NULL,
             description TEXT,
